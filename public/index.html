@@ -20,31 +20,9 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="styles.css?v=35.0">
-  <script>
-    // Suppress Chromium Windows WebGPU powerPreference diagnostic warning (crbug.com/369219127)
-    if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
-      try {
-        const _origGpuReq = navigator.gpu.requestAdapter.bind(navigator.gpu);
-        navigator.gpu.requestAdapter = function(options) {
-          if (options && typeof options === 'object' && 'powerPreference' in options) {
-            const clean = Object.assign({}, options);
-            delete clean.powerPreference;
-            return _origGpuReq(clean);
-          }
-          return _origGpuReq(options);
-        };
-      } catch (_) {}
-    }
-  </script>
+  <script src="boot-init.js?v=36.0"></script>
   <script src="/qrcode.min.js" defer></script>
   <script src="https://www.youtube.com/iframe_api" defer></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
   <script src="dossier-pdf.js?v=30.0" defer></script>
   <script src="dopamine-engine.js?v=30.0" defer></script>
   <script src="game-completion-detector.js?v=30.0" defer></script>
@@ -828,7 +806,7 @@
             <!-- Transcript Preview & Manual Fallback -->
             <div style="margin-top:14px;">
               <label style="font-size:12px;color:var(--text-dim);font-weight:600;">Recognized Spoken Transcript:</label>
-              <textarea id="speak-transcript-preview" placeholder="Your speech transcription will appear here in real-time..." style="height:70px;margin-top:4px;font-size:13.5px;"></textarea>
+              <textarea id="speak-transcript-preview" aria-label="Real-time speech transcription preview" placeholder="Your speech transcription will appear here in real-time..." style="height:70px;margin-top:4px;font-size:13.5px;"></textarea>
             </div>
           </div>
 
@@ -1057,7 +1035,7 @@
 
           <div style="margin-bottom:12px;">
             <label style="font-size:13px;font-weight:600;">Select Script / Roleplay:</label>
-            <select id="anchor-script-select" class="form-select">
+            <select id="anchor-script-select" aria-label="Select broadcast teleprompter script" class="form-select">
               <option value="" disabled selected>-- Select Script / Roleplay (Mandatory) --</option>
               <optgroup label="🎙️ MEDIA, BROADCASTING & PUBLIC LIFE">
                 <option value="breaking">📰 Breaking News Bulletin (Media Anchor)</option>
@@ -1368,12 +1346,12 @@
         </p>
 
         <form id="admin-login-form" style="max-width:380px;margin:0 auto;text-align:left;">
-          <input type="text" name="username" autocomplete="username" style="display:none;" value="admin" aria-hidden="true">
-          <label style="font-size:12.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.04em;text-transform:uppercase;">
+          <input type="text" id="admin-username-input" name="username" autocomplete="username" value="admin" readonly tabindex="-1" aria-label="Administrator username" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;padding:0;margin:0;">
+          <label for="admin-pwd-input" style="font-size:12.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.04em;text-transform:uppercase;">
             Administrator Password
           </label>
           <div class="admin-pwd-wrapper">
-            <input type="password" id="admin-pwd-input" placeholder="Enter password" required autocomplete="current-password">
+            <input type="password" id="admin-pwd-input" aria-label="Administrator password" placeholder="Enter password" required autocomplete="current-password">
             <button type="button" class="btn-toggle-pwd" id="btn-toggle-pwd-vis" title="Toggle password visibility" aria-label="Toggle password visibility">👁️</button>
           </div>
           <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;font-size:15px;font-weight:700;justify-content:center;">
@@ -1425,7 +1403,7 @@
                 <strong style="color:var(--text-main);font-size:14px;">Broadcast Live Stream on Homepage</strong>
                 <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">When enabled, the video will stream continuously in the hero showcase. When disabled, an elegant standby card is shown.</div>
               </div>
-              <input type="checkbox" id="admin-stream-active-toggle" checked style="width:22px;height:22px;accent-color:var(--accent-cyan);">
+              <input type="checkbox" id="admin-stream-active-toggle" aria-label="Broadcast Live Stream on Homepage" checked style="width:22px;height:22px;accent-color:var(--accent-cyan);">
             </div>
 
             <!-- YouTube URL or Video ID -->
@@ -1436,7 +1414,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <input
                   type="text"
-                  id="admin-stream-url-input"
+                  id="admin-stream-url-input" aria-label="YouTube stream link or video ID"
                   placeholder="Paste YouTube stream link or video ID"
                   style="flex:1;min-width:260px;font-family:var(--font-mono);font-size:13px;"
                 >
@@ -1456,7 +1434,7 @@
               </label>
               <input
                 type="text"
-                id="admin-stream-title-input"
+                id="admin-stream-title-input" aria-label="Broadcast title or headline"
                 placeholder="Enter broadcast title or headline"
                 value="Career Fair 2026 · Live Stage Broadcast"
               >
@@ -1468,7 +1446,7 @@
                 <strong style="font-size:13px;">Continuous Autoplay</strong>
                 <div style="font-size:11.5px;color:var(--text-dim);">Plays automatically on page load (starts muted to satisfy browser autoplay security policies; viewers can unmute with one tap).</div>
               </div>
-              <input type="checkbox" id="admin-stream-autoplay-toggle" checked style="width:20px;height:20px;accent-color:var(--accent-cyan);">
+              <input type="checkbox" id="admin-stream-autoplay-toggle" aria-label="Auto-play stream on homepage" checked style="width:20px;height:20px;accent-color:var(--accent-cyan);">
             </div>
 
             <!-- Admin Live Preview Window -->
@@ -1521,12 +1499,12 @@
         <div id="admin-view-broadcast" class="admin-view-panel" hidden>
           <div style="margin-bottom:16px;">
             <label style="font-size:13px;font-weight:600;">Live Banner Announcement:</label>
-            <input type="text" id="admin-banner-input" placeholder="Enter live announcement text">
+            <input type="text" id="admin-banner-input" aria-label="Live banner announcement text" placeholder="Enter live announcement text">
           </div>
 
           <div style="margin-bottom:16px;">
             <label style="font-size:13px;font-weight:600;">Set Synchronized Exam/Practice Timer (Minutes):</label>
-            <input type="number" id="admin-timer-input" min="0" max="180" placeholder="Minutes (0 to disable)">
+            <input type="number" id="admin-timer-input" aria-label="Synchronized exam or practice timer in minutes" min="0" max="180" placeholder="Minutes (0 to disable)">
           </div>
 
           <button class="btn btn-primary btn-sm" id="btn-save-broadcast" type="button">Save Broadcast Changes</button>
@@ -1539,17 +1517,17 @@
               <strong>Show School Branding</strong>
               <div style="font-size:12px;color:var(--text-dim);">Displays school name in top bar and cards</div>
             </div>
-            <input type="checkbox" id="admin-branding-toggle" style="width:20px;height:20px;">
+            <input type="checkbox" id="admin-branding-toggle" aria-label="Show school branding" style="width:20px;height:20px;">
           </div>
 
           <div style="margin:16px 0;">
             <label style="font-size:13px;font-weight:600;">School Name Label:</label>
-            <input type="text" id="admin-school-name-input" value="Kanakia International School Mira Road" autocomplete="off" spellcheck="false">
+            <input type="text" id="admin-school-name-input" aria-label="School name label" value="Kanakia International School Mira Road" autocomplete="off" spellcheck="false">
           </div>
 
           <div style="margin:16px 0;">
             <label style="font-size:13px;font-weight:600;">Guidance &amp; Directorate Box Text:</label>
-            <input type="text" id="admin-guidance-text-input" placeholder="e.g. Guided by Directorate of Career Guidance · Kanakia International School Mira Road (leave empty to hide)" autocomplete="off" spellcheck="false">
+            <input type="text" id="admin-guidance-text-input" aria-label="Guidance and directorate box text" placeholder="e.g. Guided by Directorate of Career Guidance · Kanakia International School Mira Road (leave empty to hide)" autocomplete="off" spellcheck="false">
             <div style="font-size:11.5px;color:var(--text-dim);margin-top:4px;">Controls the footer guidance pill. Leave blank to hide/remove it.</div>
           </div>
 
@@ -1604,7 +1582,7 @@
 
           <div style="margin-bottom:14px;">
             <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">Select Account Voice (Indian Accent):</label>
-            <select id="admin-eleven-voice-select" style="width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;margin-bottom:6px;">
+            <select id="admin-eleven-voice-select" aria-label="Select ElevenLabs voice model" style="width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;margin-bottom:6px;">
               <option value="SAz9YHcvj6GT2YYXdXww">🌟 River - Relaxed, Neutral, Informative</option>
               <option value="JBFqnCBsd6RMkjVDRZzb">🎙️ George - Warm, Captivating Storyteller</option>
               <option value="EXAVITQu4vr4xnSDxMaL">🎙️ Sarah - Mature, Reassuring, Confident</option>
@@ -1620,7 +1598,7 @@
             <details style="font-size:12px;color:var(--text-dim);margin-top:6px;">
               <summary style="cursor:pointer;color:var(--text-muted);font-weight:600;">Custom Voice ID Override &amp; Plan Guide</summary>
               <div style="margin-top:6px;">
-                <input type="text" id="admin-eleven-voice" placeholder="e.g. JBFqnCBsd6RMkjVDRZzb (George - Free) or VoiceLab ID">
+                <input type="text" id="admin-eleven-voice" aria-label="Custom ElevenLabs voice ID" placeholder="e.g. JBFqnCBsd6RMkjVDRZzb (George - Free) or VoiceLab ID">
                 <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;line-height:1.45;">
                   <strong>💡 ElevenLabs Free Plan Notice:</strong> ElevenLabs restricts Community VoiceLab voices (like <em>Aditi</em> or custom shared IDs) to Paid Starter plans. On the Free tier, our server automatically auto-heals to an authentic pre-made studio voice (e.g. <em>George, Alice, Charlie</em>), or you can use high-fidelity on-device Indian English (en-IN).
                 </div>
@@ -1698,7 +1676,7 @@
                 </p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <input type="file" id="admin-import-file-input" accept=".json,.csv,application/json,text/csv" style="display:none;">
+                <input type="file" id="admin-import-file-input" aria-label="Import JSON or CSV data file" accept=".json,.csv,application/json,text/csv" style="display:none;">
                 <button class="btn btn-primary btn-sm" id="btn-admin-choose-import" type="button" onclick="(function(){ var el = document.getElementById('admin-import-file-input'); if (el) { el.value = ''; el.click(); } })()">
                   <span>📂</span> <span>Select JSON / CSV File</span>
                 </button>
@@ -1853,16 +1831,6 @@
         <svg style="width:15px;height:15px;color:#10b981;display:inline-block;flex-shrink:0;vertical-align:middle;" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
         <span>Agreed &amp; Verified</span>
       </div>
-      <script>
-        try {
-          if (localStorage.getItem('cf_tos_agreed') === 'true') {
-            var _tc = document.getElementById('tos-agree-container');
-            if (_tc) _tc.remove();
-            var _tb = document.getElementById('tos-agreed-badge');
-            if (_tb) _tb.style.display = 'inline-flex';
-          }
-        } catch(e) {}
-      </script>
     </div>
   </div>
 
@@ -1875,11 +1843,11 @@
 
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div>
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Your Name / Student ID:</label>
+          <label for="issue-user-name" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Your Name / Student ID:</label>
           <input type="text" id="issue-user-name" placeholder="e.g. Aarav Sharma" autocomplete="off" style="width:100%;font-size:16px;">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Issue Category:</label>
+          <label for="issue-category" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Issue Category:</label>
           <select id="issue-category" style="width:100%;font-size:16px;padding:8px 12px;background:var(--bg-subtle);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-sm);">
             <option value="" disabled selected>-- Select Issue Category (Mandatory) --</option>
             <option value="Audio / Speech Recognition">🎙️ Audio / Speech Recognition</option>
@@ -1889,7 +1857,7 @@
           </select>
         </div>
         <div>
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Describe the Error / Rectification Needed:</label>
+          <label for="issue-description" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Describe the Error / Rectification Needed:</label>
           <textarea id="issue-description" rows="3" placeholder="Please describe what happened..." style="width:100%;font-size:16px;padding:8px 12px;background:var(--bg-subtle);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-sm);resize:vertical;"></textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
@@ -1916,199 +1884,7 @@
   <div id="toast-container" aria-live="polite"></div>
 
   <!-- Dynamic Glowing Cursor & Particle Trail (Mode-Adaptive) -->
-  <script>
-  (() => {
-    // ===== SETTINGS =====
-    const CONFIG = {
-      colors: ['#e8a04a', '#d4af37', '#f0b45a'],
-      count: (window.innerWidth && window.innerWidth <= 768) ? 28 : 48,
-      minSize: 2,
-      maxSize: 9,
-      speed: 0.25,
-      shards: true,
-      shardCount: 7,
-      shardColor: '255,225,170',
-      shardOpacity: 0.07,
-      zIndex: 0,
-
-      // cursor reaction
-      mouse: 'repel',     // 'repel' | 'attract' | 'none'
-      radius: 160,        // how far the cursor reaches, in px
-      strength: 1.6,      // how hard particles get pushed or pulled
-      parallax: 0.02      // shards drift slightly with the cursor (0 = off)
-    };
-
-    // Mode-adaptive color themes: Gold/Amber in Dark, Deep warm Amber/Bronze in Light
-    const syncThemeColors = () => {
-      const isDark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
-      if (isDark) {
-        CONFIG.colors = ['#e8a04a', '#d4af37', '#f0b45a'];
-        CONFIG.shardColor = '255,225,170';
-        CONFIG.shardOpacity = 0.07;
-      } else {
-        CONFIG.colors = ['#b45309', '#c27803', '#d97706', '#92400e'];
-        CONFIG.shardColor = '180,83,9';
-        CONFIG.shardOpacity = 0.045;
-      }
-      if (particles && particles.length) {
-        particles.forEach(p => {
-          p.c = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
-        });
-      }
-    };
-
-    // ===== SETUP =====
-    const cv = document.createElement('canvas');
-    cv.style.cssText = `position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:${CONFIG.zIndex};`;
-    document.body.prepend(cv);
-    const cx = cv.getContext('2d');
-    let W, H, dpr;
-    const rand = (a, b) => a + Math.random() * (b - a);
-
-    function resize() {
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = innerWidth; H = innerHeight;
-      cv.width = W * dpr; cv.height = H * dpr;
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize(); addEventListener('resize', resize, { passive: true });
-
-    // ===== CURSOR =====
-    const M = { x: -9999, y: -9999, px: 0, py: 0 };
-    addEventListener('pointermove', e => {
-      M.x = e.clientX; M.y = e.clientY;
-      M.px = e.clientX / (innerWidth || 1) - 0.5;
-      M.py = e.clientY / (innerHeight || 1) - 0.5;
-    }, { passive: true });
-    addEventListener('pointerleave', () => { M.x = M.y = -9999; });
-    document.addEventListener('mouseleave', () => { M.x = M.y = -9999; });
-
-    // ===== PARTICLES =====
-    let particles = [];
-    function makeParticle(anywhere) {
-      const big = Math.random() < 0.12;
-      return {
-        x: rand(0, W || innerWidth),
-        y: anywhere ? rand(0, H || innerHeight) : (H || innerHeight) + 20,
-        s: big ? rand(CONFIG.maxSize * 0.6, CONFIG.maxSize) : rand(CONFIG.minSize, CONFIG.maxSize * 0.5),
-        vx: rand(-0.15, 0.15) * CONFIG.speed * 4,
-        vy: -rand(0.2, 1) * CONFIG.speed,
-        kx: 0, ky: 0,
-        a: rand(0.5, 0.95),
-        ph: rand(0, 6.28),
-        c: CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)]
-      };
-    }
-    const initParticles = () => { particles = Array.from({ length: CONFIG.count }, () => makeParticle(true)); };
-
-    // ===== SHARDS =====
-    let shards = [];
-    function makeShard() {
-      const r = rand(70, 190);
-      return {
-        x: rand(-0.05, 1.05) * (W || innerWidth), y: rand(-0.05, 1.05) * (H || innerHeight),
-        rot: rand(0, 6.28), vr: rand(-0.0015, 0.0015),
-        vx: rand(-0.12, 0.12) * CONFIG.speed * 2, vy: rand(-0.12, 0.12) * CONFIG.speed * 2,
-        depth: rand(0.5, 1.5),
-        pts: [0, 1, 2, 3].map(i => ({ a: i * Math.PI / 2 + rand(-0.5, 0.5), r: r * rand(0.55, 1.2) }))
-      };
-    }
-    const initShards = () => { shards = CONFIG.shards ? Array.from({ length: CONFIG.shardCount }, makeShard) : []; };
-
-    // Initial theme sync & initialization
-    syncThemeColors();
-    initParticles();
-    initShards();
-
-    // Listen to theme changes automatically via MutationObserver on data-theme
-    const themeObserver = new MutationObserver(muts => {
-      for (const m of muts) {
-        if (m.type === 'attributes' && m.attributeName === 'data-theme') {
-          syncThemeColors();
-        }
-      }
-    });
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    window.syncBackgroundParticlesTheme = syncThemeColors;
-
-    // ===== ANIMATION LOOP =====
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let t = 0, ox = 0, oy = 0, rafId = null;
-    function frame() {
-      if (document.hidden) {
-        rafId = null;
-        return;
-      }
-      t += 0.016;
-      cx.clearRect(0, 0, W, H);
-
-      // smooth parallax offset
-      ox += (M.px * W * CONFIG.parallax - ox) * 0.05;
-      oy += (M.py * H * CONFIG.parallax - oy) * 0.05;
-
-      for (const s of shards) {
-        if (!still) { s.x += s.vx; s.y += s.vy; s.rot += s.vr; }
-        if (s.x < -250) s.x = W + 250; if (s.x > W + 250) s.x = -250;
-        if (s.y < -250) s.y = H + 250; if (s.y > H + 250) s.y = -250;
-        const sx = s.x + ox * s.depth * -1, sy = s.y + oy * s.depth * -1;
-        cx.beginPath();
-        s.pts.forEach((p, i) => {
-          const px = sx + Math.cos(p.a + s.rot) * p.r, py = sy + Math.sin(p.a + s.rot) * p.r;
-          i ? cx.lineTo(px, py) : cx.moveTo(px, py);
-        });
-        cx.closePath();
-        cx.fillStyle = `rgba(${CONFIG.shardColor},${CONFIG.shardOpacity})`;
-        cx.fill();
-      }
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        if (CONFIG.mouse !== 'none' && !still) {
-          const dx = p.x - M.x, dy = p.y - M.y, d = Math.hypot(dx, dy);
-          if (d < CONFIG.radius && d > 0.01) {
-            const f = (1 - d / CONFIG.radius) * CONFIG.strength * (CONFIG.mouse === 'repel' ? 1 : -1);
-            p.kx += (dx / d) * f;
-            p.ky += (dy / d) * f;
-          }
-        }
-        p.kx *= 0.92; p.ky *= 0.92;
-
-        if (!still) {
-          p.x += p.vx + Math.sin(t + p.ph) * 0.1 + p.kx;
-          p.y += p.vy + p.ky;
-        }
-        if (p.y < -20) particles[i] = makeParticle(false);
-        if (p.y > H + 40) p.y = -20;
-        if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
-
-        cx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(t * 2 + p.ph));
-        cx.fillStyle = p.c;
-        cx.fillRect(p.x, p.y, p.s, p.s);
-      }
-      cx.globalAlpha = 1;
-      if (!still && !document.hidden) {
-        rafId = requestAnimationFrame(frame);
-      } else {
-        rafId = null;
-      }
-    }
-    frame();
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !still && !rafId) {
-        rafId = requestAnimationFrame(frame);
-      }
-    });
-
-    // ===== CHANGE COLORS =====
-    // setParticleColors('#00e5ff')  or  setParticleColors('#ff0066', '#ffd400')
-    window.setParticleColors = (...c) => {
-      CONFIG.colors = c.flat();
-      particles.forEach(p => p.c = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)]);
-    };
-    window.setParticleColor = window.setParticleColors;
-  })();
-  </script>
+  <script src="particles.js?v=36.0" defer></script>
 
     <!-- ── 14.5. INTERACTIVE TUTORIAL MODE SELECTION MODAL ── -->
   <div id="tutorial-choice-modal" class="mystery-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tutorial-choice-title">

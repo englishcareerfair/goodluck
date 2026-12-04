@@ -1,18 +1,20 @@
 // Career Fair 2026 - Service Worker
-const CACHE_NAME = 'cf-cache-v35.0-fast';
+const CACHE_NAME = 'cf-cache-v36.0-fast';
 
 // Lean app-shell pre-cache (audio MP3s stream/cache on demand so install is fast)
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=29.8',
-  '/loader.js?v=29.8',
-  '/offline-stt.js?v=29.8',
-  '/app.js?v=29.8',
-  '/dopamine-engine.js?v=29.8',
-  '/game-completion-detector.js?v=29.8',
-  '/dossier-pdf.js?v=29.8',
-  '/guide-avatar.js?v=29.8',
+  '/boot-init.js?v=36.0',
+  '/particles.js?v=36.0',
+  '/styles.css?v=35.0',
+  '/loader.js?v=35.0',
+  '/offline-stt.js?v=30.0',
+  '/app.js?v=35.0',
+  '/dopamine-engine.js?v=30.0',
+  '/game-completion-detector.js?v=30.0',
+  '/dossier-pdf.js?v=30.0',
+  '/guide-avatar.js?v=30.0',
   '/qrcode.min.js',
   '/logo.png',
   '/icon-192.png',
