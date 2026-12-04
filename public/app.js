@@ -240,31 +240,16 @@ const $$ = sel => document.querySelectorAll(sel);
 
 // Toast Notification (With Spam Protection & Max Concurrency)
 function showToast(msg, duration = 3000) {
-  // If in admin panel, show feedback inline at the active window instead of global screen toast
+  // Suppress all notifications while performing tasks inside the unlocked Admin workspace
+  const admWs = document.getElementById('admin-workspace-screen');
   const isAdminActive = Boolean(
-    (typeof STATE !== 'undefined' && STATE.currentTab === 'admin') ||
-    document.getElementById('view-admin')?.classList.contains('active')
+    ((typeof STATE !== 'undefined' && STATE.currentTab === 'admin') ||
+    !document.getElementById('sec-admin')?.hidden) &&
+    admWs && !admWs.hidden
   );
 
   if (isAdminActive) {
-    const activePanel = document.querySelector('.admin-view-panel:not([hidden])') || document.getElementById('view-admin');
-    if (activePanel) {
-      let inlineNotice = activePanel.querySelector('.admin-inline-notice');
-      if (!inlineNotice) {
-        inlineNotice = document.createElement('div');
-        inlineNotice.className = 'admin-inline-notice';
-        inlineNotice.style.cssText = 'padding:6px 12px;margin:8px 0;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:8px;font-size:12px;font-weight:600;color:var(--accent-cyan);display:inline-flex;align-items:center;gap:6px;transition:opacity 0.25s ease;';
-        activePanel.insertBefore(inlineNotice, activePanel.firstChild);
-      }
-      inlineNotice.innerHTML = `<span>✓</span> <span>${escapeHtml(msg)}</span>`;
-      inlineNotice.style.opacity = '1';
-      if (inlineNotice._timer) clearTimeout(inlineNotice._timer);
-      inlineNotice._timer = setTimeout(() => {
-        inlineNotice.style.opacity = '0';
-        setTimeout(() => inlineNotice.remove(), 250);
-      }, duration || 2500);
-      return;
-    }
+    return;
   }
 
   const container = $('#toast-container');
@@ -15631,7 +15616,10 @@ function renderAdminFeatureFlags() {
               ${escapeHtml(item.desc)}
             </div>
           </div>
-          <input type="checkbox" id="flag-${item.key}" aria-label="${escapeHtml(item.label)}" ${isEnabled ? 'checked' : ''} onchange="toggleFeatureFlag('${item.key}', this.checked)" style="width:20px;height:20px;min-width:20px;accent-color:var(--accent-cyan);cursor:pointer;">
+          <label class="modern-switch" for="flag-${item.key}">
+            <input type="checkbox" id="flag-${item.key}" aria-label="${escapeHtml(item.label)}" ${isEnabled ? 'checked' : ''} onchange="toggleFeatureFlag('${item.key}', this.checked)">
+            <span class="modern-switch-slider"></span>
+          </label>
         </div>
       `;
     });
@@ -15652,40 +15640,47 @@ function applyCareerOnlyMode(enabled) {
   if (typeof window._origDocTitle === 'undefined') {
     window._origDocTitle = document.title;
   }
-  document.title = isCareerOnly
-    ? window._origDocTitle.replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/\bFair\b/gi, 'Career')
-    : window._origDocTitle;
-
-  const swapHtml = (selector, transformFn) => {
-    document.querySelectorAll(selector).forEach(el => {
-      if (el._origFairHtml === undefined) {
-        el._origFairHtml = el.innerHTML;
-      }
-      el.innerHTML = isCareerOnly ? transformFn(el._origFairHtml) : el._origFairHtml;
-    });
+  const transformFairText = (str) => {
+    return String(str)
+      .replace(/Career Fair\s*2026/gi, 'Career')
+      .replace(/Career Fair/gi, 'Career')
+      .replace(/FAIR\s*2026/g, 'CAREER')
+      .replace(/exhibition monitoring and fair operations/gi, 'platform monitoring and operations')
+      .replace(/\bFair\s+Feedback\b/g, 'Feedback')
+      .replace(/\bFair\s+Guest\b/g, 'Guest')
+      .replace(/\bExhibition\s+/g, '')
+      .replace(/\bexhibition\b/g, 'career')
+      .replace(/\bFAIR\b/g, 'CAREER')
+      .replace(/\bFair\b/g, 'Career')
+      .replace(/\bfair\b/g, 'career');
   };
 
-  const swapText = (selector, transformFn) => {
-    document.querySelectorAll(selector).forEach(el => {
-      if (el._origFairText === undefined) {
-        el._origFairText = el.textContent;
-      }
-      el.textContent = isCareerOnly ? transformFn(el._origFairText) : el._origFairText;
-    });
-  };
+  document.title = isCareerOnly ? transformFairText(window._origDocTitle) : window._origDocTitle;
 
-  swapText('.school-badge', t => t.replace(/FAIR\s*2026/gi, 'CAREER HUB').replace(/\bFAIR\b/gi, 'CAREER'));
-  swapHtml('.brand-name', h => h.replace(/Career Fair\s*<span[^>]*>2026<\/span>/gi, 'Career <span style="color:var(--accent-cyan);font-weight:700;">Hub</span>').replace(/Career Fair(\s*2026)?/gi, 'Career Hub'));
-  swapText('#broadcast-text', t => t.replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/Career Fair/gi, 'Career Hub'));
-  swapText('#sec-leaderboard .section-label', t => t.replace(/FAIR/gi, 'CAREER'));
-  swapText('#sec-leaderboard .section-title', t => t.replace(/Exhibition\s+/gi, ''));
-  swapText('#sec-feedback .section-title', t => t.replace(/Fair\s+/gi, ''));
-  swapText('#sec-feedback .section-desc', t => t.replace(/Career Fair exhibits/gi, 'Career Hub').replace(/Career Fair/gi, 'Career Hub'));
-  swapText('#fb-role option[value="Fair Guest"]', () => 'Guest');
-  swapText('#feedback-form label', t => t.replace(/Career Fair/gi, 'Career Hub'));
-  swapHtml('.footer-bottom', h => h.replace(/Career Fair(\s*2026)?/gi, 'Career Hub'));
-  swapText('.tutorial-choice-sub', t => t.replace(/Career Fair\s*2026/gi, 'Career Hub'));
-  swapText('#tutorial-hud-instruction', t => t.replace(/Career Fair\s*2026/gi, 'Career Hub'));
+  const flagsContainer = document.getElementById('admin-flags-container');
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parent = node.parentElement;
+    if (!parent) continue;
+    const tag = parent.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
+    if (flagsContainer && flagsContainer.contains(parent)) continue;
+
+    if (node._origFairText === undefined) {
+      if (!/\b(fair|exhibition)\b/i.test(node.nodeValue)) continue;
+      node._origFairText = node.nodeValue;
+    }
+    node.nodeValue = isCareerOnly ? transformFairText(node._origFairText) : node._origFairText;
+  }
+
+  document.querySelectorAll('img[alt]').forEach(img => {
+    if (img._origAlt === undefined) {
+      if (!/\b(fair|exhibition)\b/i.test(img.alt)) return;
+      img._origAlt = img.alt;
+    }
+    img.alt = isCareerOnly ? transformFairText(img._origAlt) : img._origAlt;
+  });
 }
 
 function applyFeatureFlags() {
@@ -16905,16 +16900,19 @@ function initAdminWorkspace() {
 }
 
 function toggleFeatureFlag(flagName, enabled) {
-  STATE.config.flags[flagName] = enabled;
-  // Dynamic reflow: toggle matching sub-navbar tab visibility
-  const tabBtn = $(`[data-flag="${flagName}"]`);
-  if (tabBtn) tabBtn.hidden = !enabled;
+  if (!STATE.config.flags || typeof STATE.config.flags !== 'object') {
+    STATE.config.flags = {};
+  }
+  STATE.config.flags[flagName] = Boolean(enabled);
 
-  // Persist flags to backend and local storage so multi-session views stay in sync
-  localStorage.setItem('cf_feature_flags', JSON.stringify(STATE.config.flags));
+  // Immediately apply all feature flag effects across the entire website without refreshing
+  applyFeatureFlags();
+
+  // Persist flags to local storage and backend D1 database
+  try {
+    localStorage.setItem('cf_feature_flags', JSON.stringify(STATE.config.flags));
+  } catch {}
   fetchApi('admin/config', 'PUT', { flags: STATE.config.flags }).catch(() => {});
-
-  showToast(`Feature "${flagName}" set to ${enabled ? 'ON' : 'OFF'}`);
 }
 
 // ─── HERO LIVE STREAM & YOUTUBE PARSING ───────────────────────────────────────
@@ -17484,6 +17482,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           localStorage.setItem('cf_stream_url', liveCfg.stream_url.trim());
           renderHeroStream();
         }
+        if (liveCfg.flags && typeof liveCfg.flags === 'object') {
+          const prevStr = JSON.stringify(STATE.config.flags || {});
+          const nextFlags = Object.assign({}, STATE.config.flags, liveCfg.flags);
+          if (JSON.stringify(nextFlags) !== prevStr) {
+            STATE.config.flags = nextFlags;
+            try { localStorage.setItem('cf_feature_flags', JSON.stringify(nextFlags)); } catch {}
+            applyFeatureFlags();
+            if (typeof renderAdminFeatureFlags === 'function' && $('#admin-flags-container')) {
+              renderAdminFeatureFlags();
+            }
+          }
+        }
         if (liveCfg.avg_feedback) {
           const tabBadge = $('#tab-badge-feedback');
           if (tabBadge) tabBadge.textContent = `⭐ ${liveCfg.avg_feedback}`;
@@ -17762,7 +17772,6 @@ window.adminTogglePinFeedback = async function(id, pinnedVal, comment = '') {
     }
   } catch {}
 
-  showToast(isPinned ? 'Feedback pinned to top! 📌' : 'Feedback unpinned');
   if (typeof renderFeedbacks === 'function' && typeof feedbacks !== 'undefined') {
     renderFeedbacks(feedbacks);
   }
