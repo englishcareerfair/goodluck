@@ -1,5 +1,5 @@
 /**
- * Career Fair 2026 - Official Student Career Booklet & Ambassador Card Generator
+ * Career Hub 2026 - Official Student Career Booklet & Ambassador Card Generator
  * Master High-Definition Executive Career Booklet
  * 
  * Re-architected with:
@@ -390,7 +390,12 @@
 
     // Data resolution
     const state = window.STATE || {};
-    let studentName = (customData?.name || customData?.studentName || state.studentName || state.studentProfile?.name || 'Career Fair Student').trim();
+    const formatBrand = (str) => (typeof window.formatCareerBrand === 'function'
+      ? window.formatCareerBrand(str)
+      : String(str || '').replace(/Career Fair/gi, 'Career Hub').replace(/\bFAIR\b/g, 'HUB').replace(/\bFair\b/g, 'Hub'));
+    const siteYear = String(state?.config?.site_year || localStorage.getItem('cf_site_year') || '2026').trim() || '2026';
+    const defaultStudentLabel = formatBrand('Career Hub Student');
+    let studentName = (customData?.name || customData?.studentName || state.studentName || state.studentProfile?.name || defaultStudentLabel).trim();
     let className = String(customData?.grade || customData?.className || customData?.class || state.studentClass || state.studentProfile?.grade || localStorage.getItem('cf_student_class') || '10').trim();
     let chosenCareer = customData?.chosenCareer || (customData?.career ? (typeof customData.career === 'string' ? { title: customData.career } : customData.career) : null) || state.chosenCareer || state.studentProfile?.chosenCareer || null;
 
@@ -416,7 +421,7 @@
       if (match) chosenCareer = Object.assign({}, match, chosenCareer);
     }
 
-    const docId = customData?.docId || `ECF-2026-${String(Math.abs(studentName.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0)) % 90000 + 10000)}`;
+    const docId = customData?.docId || `ECF-${siteYear}-${String(Math.abs(studentName.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0)) % 90000 + 10000)}`;
     const dateStr = customData?.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
     // Retrieve live speech diagnostics or authentic benchmarks
@@ -459,7 +464,7 @@
       const livePhone = document.getElementById('biz-phone')?.value?.trim();
       if (liveName) {
         bcStudentName = liveName;
-        if (!studentName || studentName === 'Career Fair Student') studentName = liveName;
+        if (!studentName || studentName === defaultStudentLabel || studentName === 'Career Fair Student' || studentName === 'Career Hub Student') studentName = liveName;
       }
       if (liveEmail) bcEmail = liveEmail;
       if (livePhone) bcPhone = livePhone;
@@ -500,7 +505,7 @@
     } catch (_) {}
 
     if (!feedbackText) {
-      feedbackText = "The Career Fair 2026 provided an exceptional showcase of how articulate English drives 32+ global careers. The AI speech analytics and interactive exhibits gave me tremendous clarity for my higher education trajectory.";
+      feedbackText = formatBrand(`The Career Hub ${siteYear} provided an exceptional showcase of how articulate English drives 32+ global careers. The AI speech analytics and interactive modules gave me tremendous clarity for my higher education trajectory.`);
     }
 
     // Leaderboard Rank strictly as a NUMBER (#1, #4, etc. - NEVER a percentage!)
@@ -543,11 +548,11 @@
 
     ctx.font = '800 23px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = C.textMain;
-    ctx.fillText('CAREER FAIR 2026 · STUDENT CAREER INTELLIGENCE BOOKLET', brandTextX, 68);
+    ctx.fillText(formatBrand(`CAREER HUB ${siteYear} · STUDENT CAREER INTELLIGENCE BOOKLET`), brandTextX, 68);
 
     ctx.font = '600 12px "Space Grotesk", sans-serif';
     ctx.fillStyle = C.textDim;
-    ctx.fillText('Official Exhibition Performance Credential · Class of 2040 Gateway', brandTextX, 90);
+    ctx.fillText(formatBrand('Official Performance Credential · Class of 2040 Gateway'), brandTextX, 90);
 
     // Large Camera-Scannable Live Portal QR Code Card on Top Right (careerwithenglish.pages.dev)
     // Enlarged to 134x134px with crisp high-contrast modules so phone cameras scan instantly without zooming!
@@ -624,7 +629,7 @@
     const metaCols = [
       { label: "STUDENT NAME", val: studentName.toUpperCase(), color: C.textMain, font: '800 20px "Plus Jakarta Sans", sans-serif' },
       { label: "CLASS / GRADE", val: `Class ${className}`, color: C.textMain, font: '700 16px "Plus Jakarta Sans", sans-serif' },
-      { label: "EXAMINATION", val: "Career Fair 2026 · Spoken Articulation", color: C.greenPillText, font: '700 14px "Space Grotesk", sans-serif' }
+      { label: "EXAMINATION", val: formatBrand(`Career Hub ${siteYear} · Spoken Articulation`), color: C.greenPillText, font: '700 14px "Space Grotesk", sans-serif' }
     ];
 
     const colW = metaW / 3;

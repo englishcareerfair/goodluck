@@ -193,12 +193,13 @@ const STATE = window.STATE = {
   })(),
   config: {
     pass: 70,
-    banner: 'Welcome to Career Fair 2026 · Explore 32+ Careers Where English Opens Doors!',
+    banner: 'Welcome to Career Hub 2026 · Explore 32+ Careers Where English Opens Doors!',
     timer: 0,
     school_branding: true,
     school_name: 'Kanakia International School Mira Road',
+    site_year: localStorage.getItem('cf_site_year') || '2026',
     stream_url: localStorage.getItem('cf_stream_url') || 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
-    stream_title: localStorage.getItem('cf_stream_title') || 'Career Fair 2026 — Live Stage Broadcast',
+    stream_title: localStorage.getItem('cf_stream_title') || 'Career Hub 2026 — Live Stage Broadcast',
     stream_active: localStorage.getItem('cf_stream_active') !== 'false',
     stream_autoplay: localStorage.getItem('cf_stream_autoplay') !== 'false',
     gemini_keys: localStorage.getItem('cf_gemini_keys') || localStorage.getItem('cf_gemini_key') || sessionStorage.getItem('cf_gemini_keys') || '',
@@ -209,6 +210,9 @@ const STATE = window.STATE = {
     whisper_model: localStorage.getItem('cf_whisper_model') || 'Xenova/whisper-tiny.en',
     has_workers_ai: false,
     flags: {
+      career_only_mode: true,
+      career_pin: true,
+      feedback_pin: true,
       guide_enabled: true,
       guide_presentation_mode: 'floating',
       guide_ml_engine: 'client',
@@ -1254,7 +1258,7 @@ function playGreetingAudioSource(audioSrc, sessionId) {
 
 async function speakGreeting() {
   const btn = $('#btn-greeting');
-  const greetingText = "Welcome to the Career Fair 2026 at Kanakia International School Mira Road. Good English is not merely an examination subject—it is the universal language that powers thirty-two global careers, from commercial aviation and surgical consults to corporate law and international diplomacy. Explore the interactive exhibits, test your spoken articulation, and discover your path!";
+  const greetingText = "Welcome to Career Hub 2026 at Kanakia International School Mira Road. Good English is not merely an examination subject—it is the universal language that powers thirty-two global careers, from commercial aviation and surgical consults to corporate law and international diplomacy. Explore the interactive exhibits, test your spoken articulation, and discover your path!";
 
   const isGreetingActive = btn && (
     btn === activeSpeechButton ||
@@ -1340,7 +1344,7 @@ const TUTORIAL_SHORT_STEPS = [
     instruction: 'Select your target career from 32 global pathways. Click "⭐ Pin to Your Booklet" on any card to lock in your career blueprint and top colleges.',
     actionHint: '👉 Click "⭐ Pin to Your Booklet" on your favorite career card',
     audioUrl: '/audio/tutorial/tutorial_short_step0.mp3',
-    speechText: 'Welcome to Career Fair 2026! Let us begin by choosing your target career from thirty-two global pathways. When you pin a career, its academic roadmap and top colleges are automatically added to your booklet. Click Pin to Your Booklet on your favorite career!'
+    speechText: 'Welcome to Career Hub 2026! Let us begin by choosing your target career from thirty-two global pathways. When you pin a career, its academic roadmap and top colleges are automatically added to your booklet. Click Pin to Your Booklet on your favorite career!'
   },
   {
     step: 1,
@@ -1388,13 +1392,13 @@ const TUTORIAL_SHORT_STEPS = [
     tab: 'feedback',
     targetSelector: '.feedback-form-card',
     badge: 'QUICK TOUR · STEP 5 OF 5',
-    title: 'Student Reflection & Fair Feedback',
+    title: 'Student Reflection & Hub Feedback',
     icon: '⭐',
     sectionKey: 'section_feedback',
     instruction: 'Leave your official rating and review! Submitting feedback completes your tour and unlocks your official Career Booklet at the top of your screen!',
     actionHint: '👉 Rate 1 to 5 stars and submit your student review to complete',
     audioUrl: '/audio/tutorial/tutorial_short_step4.mp3',
-    speechText: 'Congratulations! Leave your official fair rating and student reflection below. Submitting your feedback completes the quick tour and unlocks your official printable Career Booklet at the top!'
+    speechText: 'Congratulations! Leave your official hub rating and student reflection below. Submitting your feedback completes the quick tour and unlocks your official printable Career Booklet at the top!'
   }
 ];
 
@@ -1407,10 +1411,10 @@ const TUTORIAL_EXPANDED_STEPS = [
     title: 'Student Career Intelligence Overview',
     icon: '⚡',
     sectionKey: 'section_overview',
-    instruction: 'Welcome to Career Fair 2026 at Kanakia International School! Discover how articulate English powers over 32 global professions and explore our interactive fair exhibits.',
-    actionHint: '👉 Explore fair highlights and click Next Exhibit to begin',
+    instruction: 'Welcome to Career Hub 2026 at Kanakia International School! Discover how articulate English powers over 32 global professions and explore our interactive fair exhibits.',
+    actionHint: '👉 Explore hub highlights and click Next Exhibit to begin',
     audioUrl: '/audio/tutorial/tutorial_exp_step0.mp3',
-    speechText: 'Welcome to Career Fair 2026 at Kanakia International School! English is the universal superpower that unlocks over thirty-two global careers, from commercial aviation to pediatric surgery. Follow along as we showcase every exhibit across the fair!'
+    speechText: 'Welcome to Career Hub 2026 at Kanakia International School! English is the universal superpower that unlocks over thirty-two global careers, from commercial aviation to pediatric surgery. Follow along as we showcase every exhibit across the fair!'
   },
   {
     step: 1,
@@ -1653,7 +1657,7 @@ const TUTORIAL_EXPANDED_STEPS = [
     tab: 'leaderboard',
     targetSelector: '#sec-leaderboard .table-wrapper',
     badge: 'COMPLETE TOUR · STEP 19 OF 21',
-    title: 'Live Fair Leaderboard & Hall of Fame',
+    title: 'Live Hub Leaderboard & Hall of Fame',
     icon: '🏆',
     sectionKey: 'section_leaderboard',
     instruction: 'See where you stand among fellow students! The live leaderboard ranks top performers across all arcade quests, speech diagnostics, and vocabulary challenges.',
@@ -1667,10 +1671,10 @@ const TUTORIAL_EXPANDED_STEPS = [
     tab: 'feedback',
     targetSelector: '.feedback-form-card',
     badge: 'COMPLETE TOUR · STEP 20 OF 21',
-    title: 'Student Reflection & Fair Feedback',
+    title: 'Student Reflection & Hub Feedback',
     icon: '✍️',
     sectionKey: 'section_feedback',
-    instruction: 'Leave your official fair rating and student reflection below to complete your booklet! Enter your name, choose your star rating, and click Submit Feedback.',
+    instruction: 'Leave your official hub rating and student reflection below to complete your booklet! Enter your name, choose your star rating, and click Submit Feedback.',
     actionHint: '👉 Enter your reflection and submit feedback',
     audioUrl: '/audio/tutorial/tutorial_exp_step21.mp3',
     speechText: 'Congratulations on exploring our exhibits! Leave your star rating and student reflection below. Submitting your feedback completes your official printable booklet.'
@@ -2933,7 +2937,7 @@ function renderInSiteTutorialStep(stepIndex) {
       if (!feedbackGiven) {
         nextBtn.className = 'btn btn-secondary btn-sm';
         nextBtn.textContent = 'Submit Feedback to Complete ✍️';
-        nextBtn.title = 'Fair feedback is mandatory to complete the tour';
+        nextBtn.title = 'Hub feedback is mandatory to complete the tour';
       } else {
         nextBtn.className = 'btn btn-primary btn-sm';
         nextBtn.textContent = 'Finish Tutorial 🎉';
@@ -4300,7 +4304,7 @@ function initNavigation() {
       sessionStorage.setItem('cf_booklet_session_unlocked', 'true'); if (typeof updateHeaderBookletVisibility === 'function') updateHeaderBookletVisibility();
   if (typeof initAdminImportControls === 'function') initAdminImportControls();
       setHeaderBookletHighlight(true);
-      showToast('🎉 Congratulations on completing the Career Fair tutorial tour! Your Booklet is now unlocked at the top!');
+      showToast('🎉 Congratulations on completing the Career Hub tutorial tour! Your Booklet is now unlocked at the top!');
       stopTutorial();
       return;
     }
@@ -7620,7 +7624,7 @@ function initTeleprompter() {
     breaking: {
       tag: "BREAKING NEWS",
       role: "Media Anchor",
-      text: "Good evening, we are broadcasting live from the Career Fair 2026 at Kanakia International School. Today, students explore how articulate English powers over thirty-two professional trajectories — from commercial aviation to pediatric surgery."
+      text: "Good evening, we are broadcasting live from Career Hub 2026 at Kanakia International School. Today, students explore how articulate English powers over thirty-two professional trajectories — from commercial aviation to pediatric surgery."
     },
     pilot: {
       tag: "FLIGHT DECK ATC",
@@ -12071,7 +12075,7 @@ function renderMyPlan(mount) {
 
       ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('CAREER FAIR 2026 · STRATEGIC ROADMAP BLUEPRINT', brandTextX, currY + 64);
+      ctx.fillText(window.formatCareerBrand('CAREER HUB 2026 · STRATEGIC ROADMAP BLUEPRINT'), brandTextX, currY + 64);
 
       // Top Right QR code card linking to website
       const topQrSize = 78;
@@ -12367,7 +12371,7 @@ function renderMyPlan(mount) {
 
       ctx.font = '600 13.5px "Space Grotesk", sans-serif';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('Official Career Fair 2026 Blueprint · Kanakia International School Mira Road', marginX, currY + 14);
+      ctx.fillText(window.formatCareerBrand('Official Career Hub 2026 Blueprint · Kanakia International School Mira Road'), marginX, currY + 14);
 
       ctx.font = '500 12.5px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = '#94a3b8';
@@ -13203,7 +13207,7 @@ function showEnlargedQrModal(name, title, creds, verifyUrl, phone = '', email = 
       <div id="modal-qr-code-target" style="background:#ffffff;padding:16px;border-radius:12px;width:220px;height:220px;margin:0 auto 16px auto;box-shadow:0 10px 30px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;"></div>
 
       <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:16px;">
-        Point any smartphone camera at this code to verify your credentials on the live Fair network.
+        Point any smartphone camera at this code to verify your credentials on the live Hub network.
       </p>
 
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -13287,7 +13291,7 @@ function showVerifiedCredentialModal(student, title, creds, phone = '', email = 
         ${idRowHtml}
         <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-top:10px;margin-bottom:4px;">Issuing Academy</div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.4;">
-          🏛️ Kanakia International School Mira Road · Career Fair
+          🏛️ Kanakia International School Mira Road · Career Hub
         </div>
         <div style="font-size:10.5px;color:#34d399;margin-top:8px;display:flex;align-items:center;gap:5px;line-height:1.3;">
           <span>✓</span> <span>Cryptographically Signed Dynamic QR Verification Active</span>
@@ -14541,7 +14545,7 @@ async function loadFeedbackWall() {
     }
     tryRenderFbQr();
     $('#feedback-qr-mount')?.addEventListener('click', () => {
-      showEnlargedQrModal('Fair Visitor Feedback', 'Community Wall & Reflections', 'Scan on phone to submit review', feedbackUrl);
+      showEnlargedQrModal(window.formatCareerBrand('Hub Visitor Feedback'), 'Community Wall & Reflections', 'Scan on phone to submit review', feedbackUrl);
     });
   }
   const countBadge = $('#feedback-count-badge');
@@ -14612,7 +14616,7 @@ async function loadFeedbackWall() {
         <div class="feedback-empty-state">
           <span class="feedback-empty-icon">💬</span>
           <div class="feedback-empty-title">No feedback submitted yet</div>
-          <div class="feedback-empty-desc">Be the first to share your thoughts about the Career Fair exhibits!</div>
+          <div class="feedback-empty-desc">Be the first to share your thoughts about the Career Hub exhibits!</div>
         </div>
       `;
       return;
@@ -15457,10 +15461,9 @@ function renderAdminFeatureFlags() {
       items: [
         {
           key: 'career_only_mode',
-          label: 'Career-Only Mode (Hide Fair)',
-          desc: 'Removes all "Fair" names and event labels across the site and keeps only "Career".',
-          badge: 'Mode',
-          defaultFalse: true
+          label: 'Use "Hub" Instead of "Fair"',
+          desc: 'Uses "Hub" / "HUB" naming across the entire site, loading screen, and Career Dossier. Turn off to switch back to "Fair".',
+          badge: 'Mode'
         },
         {
           key: 'career_pin',
@@ -15633,38 +15636,43 @@ function renderAdminFeatureFlags() {
   flagsMount.innerHTML = html;
 }
 
-function applyCareerOnlyMode(enabled) {
-  const isCareerOnly = Boolean(enabled);
-  document.body.classList.toggle('career-only-mode', isCareerOnly);
+window.formatCareerBrand = function(str) {
+  const flags = (typeof STATE !== 'undefined' && STATE.config && STATE.config.flags) ? STATE.config.flags : {};
+  const useHub = flags.career_only_mode !== false;
+  const siteYear = String((typeof STATE !== 'undefined' && STATE.config && STATE.config.site_year) || localStorage.getItem('cf_site_year') || '2026').trim() || '2026';
 
-  if (typeof window._origDocTitle === 'undefined') {
-    window._origDocTitle = document.title;
-  }
-  const transformFairText = (str) => {
-    return String(str)
-      .replace(/Career Fair\s*2026/gi, 'Career Hub')
-      .replace(/Career Fair/gi, 'Career Hub')
-      .replace(/FAIR\s*2026/g, 'CAREER HUB')
-      .replace(/exhibition monitoring and fair operations/gi, 'platform monitoring and operations')
-      .replace(/\bFair\s+Feedback\b/g, 'Feedback')
-      .replace(/\bFair\s+Guest\b/g, 'Guest')
-      .replace(/\bExhibition\s+/g, '')
-      .replace(/\bexhibition\b/g, 'career')
+  let out = String(str || '').replace(/\b2026\b/g, siteYear);
+  if (useHub) {
+    out = out
+      .replace(/Career\s+Fair/gi, 'Career Hub')
       .replace(/\bFAIR\b/g, 'HUB')
       .replace(/\bFair\b/g, 'Hub')
-      .replace(/\bfair\b/g, 'hub');
-  };
+      .replace(/\bfair\b/g, 'hub')
+      .replace(/careerfair-db/gi, 'careerhub-db');
+  } else {
+    out = out
+      .replace(/Career\s+Hub/gi, 'Career Fair')
+      .replace(/\bHUB\b/g, 'FAIR')
+      .replace(/\bHub\b/g, 'Fair')
+      .replace(/\bhub\b/g, 'fair');
+  }
+  return out;
+};
 
-  document.title = isCareerOnly ? transformFairText(window._origDocTitle) : window._origDocTitle;
+function applyCareerOnlyMode(useHub) {
+  const isHub = useHub !== false;
+  document.documentElement.classList.toggle('career-only-mode', isHub);
+  document.body.classList.toggle('career-only-mode', isHub);
 
-  document.querySelectorAll('.brand-name, .loader-heading').forEach(el => {
-    if (el._origBrandHtml === undefined) el._origBrandHtml = el.innerHTML;
-    el.innerHTML = isCareerOnly
-      ? el._origBrandHtml
-          .replace(/Career Fair\s*(<span[^>]*>)\s*2026\s*(<\/span>)/gi, 'Career $1Hub$2')
-          .replace(/Career Fair(\s*2026)?/gi, 'Career Hub')
-      : el._origBrandHtml;
-  });
+  const bootYear = String(window.__INITIAL_BRAND_YEAR__ || '2026');
+  const normalizeBase = (str) => (bootYear && bootYear !== '2026')
+    ? String(str).replace(new RegExp('\\b' + bootYear.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\b', 'g'), '2026')
+    : String(str);
+
+  if (typeof window._origDocTitle === 'undefined') {
+    window._origDocTitle = normalizeBase(document.title);
+  }
+  document.title = window.formatCareerBrand(window._origDocTitle);
 
   const flagsContainer = document.getElementById('admin-flags-container');
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -15673,23 +15681,25 @@ function applyCareerOnlyMode(enabled) {
     const parent = node.parentElement;
     if (!parent) continue;
     const tag = parent.tagName;
-    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
-    if (parent.closest('.brand-name, .loader-heading')) continue;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
     if (flagsContainer && flagsContainer.contains(parent)) continue;
+    if (parent.closest('#admin-view-branding')) continue;
 
-    if (node._origFairText === undefined) {
-      if (!/\b(fair|exhibition)\b/i.test(node.nodeValue)) continue;
-      node._origFairText = node.nodeValue;
+    if (node._origBrandText === undefined) {
+      const normalized = normalizeBase(node.nodeValue);
+      if (!/\b(hub|fair|2026|careerfair-db|careerhub-db)\b/i.test(normalized)) continue;
+      node._origBrandText = normalized;
     }
-    node.nodeValue = isCareerOnly ? transformFairText(node._origFairText) : node._origFairText;
+    node.nodeValue = window.formatCareerBrand(node._origBrandText);
   }
 
   document.querySelectorAll('img[alt]').forEach(img => {
     if (img._origAlt === undefined) {
-      if (!/\b(fair|exhibition)\b/i.test(img.alt)) return;
-      img._origAlt = img.alt;
+      const normalized = normalizeBase(img.alt);
+      if (!/\b(hub|fair|2026)\b/i.test(normalized)) return;
+      img._origAlt = normalized;
     }
-    img.alt = isCareerOnly ? transformFairText(img._origAlt) : img._origAlt;
+    img.alt = window.formatCareerBrand(img._origAlt);
   });
 }
 
@@ -15698,7 +15708,7 @@ function applyFeatureFlags() {
 
   document.body.classList.toggle('hide-career-pin', flags.career_pin === false);
   document.body.classList.toggle('hide-feedback-pin', flags.feedback_pin === false);
-  applyCareerOnlyMode(Boolean(flags.career_only_mode));
+  applyCareerOnlyMode(flags.career_only_mode !== false);
 
   // 1. Module nav buttons and data-flag elements
   $$('[data-flag]').forEach(el => {
@@ -15932,6 +15942,12 @@ function initAdminWorkspace() {
         if ($('#admin-guidance-text-input')) $('#admin-guidance-text-input').value = adminCfg.guidance_text;
         updateGuidancePill();
       }
+      if (adminCfg.site_year !== undefined) {
+        STATE.config.site_year = String(adminCfg.site_year || '2026').trim() || '2026';
+        try { localStorage.setItem('cf_site_year', STATE.config.site_year); } catch {}
+        if ($('#admin-site-year-input')) $('#admin-site-year-input').value = STATE.config.site_year;
+        applyFeatureFlags();
+      }
       if (typeof window.syncAdminSttRouterControls === 'function') window.syncAdminSttRouterControls();
       if (typeof window.syncAdminGeminiKeyBoxes === 'function') window.syncAdminGeminiKeyBoxes();
       if (typeof window.syncAdminElevenKeyBoxes === 'function') window.syncAdminElevenKeyBoxes();
@@ -15940,6 +15956,9 @@ function initAdminWorkspace() {
     }
   }).catch(() => {});
 
+  if ($('#admin-site-year-input')) $('#admin-site-year-input').value = STATE.config.site_year || localStorage.getItem('cf_site_year') || '2026';
+  if ($('#admin-school-name-input') && STATE.config.school_name) $('#admin-school-name-input').value = STATE.config.school_name;
+  if ($('#admin-branding-toggle') && STATE.config.school_branding !== undefined) $('#admin-branding-toggle').checked = Boolean(STATE.config.school_branding);
   if (typeof window.initDynamicApiPools === 'function') window.initDynamicApiPools();
   renderAdminDbStatus(STATE.config);
   if (typeof window.startAdminVisitorsLivePoll === 'function') window.startAdminVisitorsLivePoll();
@@ -16468,7 +16487,7 @@ function initAdminWorkspace() {
       ? "Hello! This is a live voice test using the VoiceForge Local Offline API. Every career pathway speaks with clarity and confidence."
       : (customVoiceId
         ? `Hello! This is a live voice test using voice ID: ${customVoiceId}. Every career pathway speaks with clarity and confidence.`
-        : "Welcome to the Career Fair 2026. This voice test demonstrates authentic Indian English pronunciation for all thirty-two careers.");
+        : "Welcome to Career Hub 2026. This voice test demonstrates authentic Indian English pronunciation for all thirty-two careers.");
     try {
       await speak(testText, this);
     } catch (err) {
@@ -16504,14 +16523,17 @@ function initAdminWorkspace() {
     const show = $('#admin-branding-toggle').checked;
     const name = $('#admin-school-name-input').value;
     const guidance = ($('#admin-guidance-text-input')?.value || '').trim();
+    const siteYear = ($('#admin-site-year-input')?.value || '2026').replace(/[^0-9A-Za-z\- ]/g, '').trim() || '2026';
     STATE.config.school_branding = show;
     STATE.config.school_name = name;
     STATE.config.guidance_text = guidance;
+    STATE.config.site_year = siteYear;
+    try { localStorage.setItem('cf_site_year', siteYear); } catch {}
     $('#school-branding-wrap').hidden = !show;
     $('#school-branding-name').textContent = name;
     updateGuidancePill();
-    await fetchApi('admin/config', 'PUT', { school_branding: show, school_name: name, guidance_text: guidance });
-    showToast('Branding settings updated');
+    applyFeatureFlags();
+    await fetchApi('admin/config', 'PUT', { school_branding: show, school_name: name, guidance_text: guidance, site_year: siteYear });
   }, 'save_branding');
 
   // Moderation & Deletion handlers
@@ -16770,7 +16792,7 @@ function initAdminWorkspace() {
     streamUrlInput.value = STATE.config.stream_url || '';
   }
   if (streamTitleInput) {
-    streamTitleInput.value = STATE.config.stream_title || 'Career Fair 2026 — Live Stage Broadcast';
+    streamTitleInput.value = STATE.config.stream_title || window.formatCareerBrand('Career Hub 2026 — Live Stage Broadcast');
   }
   if (streamActiveToggle) {
     streamActiveToggle.checked = STATE.config.stream_active !== false;
@@ -16848,7 +16870,7 @@ function initAdminWorkspace() {
 
   bindAdminOnce($('#btn-save-stream'), 'click', async () => {
     const urlVal = streamUrlInput ? streamUrlInput.value.trim() : '';
-    const titleVal = streamTitleInput ? streamTitleInput.value.trim() : 'Career Fair 2026 — Live Stage Broadcast';
+    const titleVal = streamTitleInput ? streamTitleInput.value.trim() : window.formatCareerBrand('Career Hub 2026 — Live Stage Broadcast');
     const activeVal = streamActiveToggle ? streamActiveToggle.checked : true;
     const autoVal = streamAutoplayToggle ? streamAutoplayToggle.checked : true;
 
@@ -16997,7 +17019,7 @@ function renderHeroStream(options = {}) {
   const rawUrl = (STATE.config && STATE.config.stream_url) || localStorage.getItem('cf_stream_url') || 'https://youtube.com/live/3Hn-jH3up9Y';
   const isActive = STATE.config ? (STATE.config.stream_active !== false) : true;
   const isAutoplay = STATE.config ? (STATE.config.stream_autoplay !== false) : true;
-  const title = (STATE.config && STATE.config.stream_title) || 'Career Fair 2026 — Live Stage Broadcast';
+  const title = (STATE.config && STATE.config.stream_title) || window.formatCareerBrand('Career Hub 2026 — Live Stage Broadcast');
   const videoId = extractYouTubeId(rawUrl) || '3Hn-jH3up9Y';
 
   if (isActive && videoId) {
@@ -17345,6 +17367,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (cfg.guidance_text !== undefined) {
       STATE.config.guidance_text = cfg.guidance_text;
     }
+    if (cfg.site_year) {
+      STATE.config.site_year = String(cfg.site_year).trim() || '2026';
+      try { localStorage.setItem('cf_site_year', STATE.config.site_year); } catch {}
+    }
     updateGuidancePill();
     const localStreamUrl = (localStorage.getItem('cf_stream_url') || '').trim();
     if (cfg.stream_url && cfg.stream_url.trim()) {
@@ -17442,7 +17468,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Full website load trigger for SiteLoader: dismiss only when async initialization and rendering are complete
   const signalSiteLoaded = () => {
     if (window.SiteLoader) {
-      window.SiteLoader.setProgress(100, 'Ready! Entering Career Fair 2026...');
+      window.SiteLoader.setProgress(100, window.formatCareerBrand('Ready! Entering Career Hub 2026...'));
       window.SiteLoader.dismiss();
     }
   };
@@ -17491,6 +17517,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           STATE.config.stream_url = liveCfg.stream_url.trim();
           localStorage.setItem('cf_stream_url', liveCfg.stream_url.trim());
           renderHeroStream();
+        }
+        if (liveCfg.site_year && liveCfg.site_year !== STATE.config.site_year) {
+          STATE.config.site_year = String(liveCfg.site_year).trim() || '2026';
+          try { localStorage.setItem('cf_site_year', STATE.config.site_year); } catch {}
+          if ($('#admin-site-year-input')) $('#admin-site-year-input').value = STATE.config.site_year;
+          applyFeatureFlags();
         }
         if (liveCfg.flags && typeof liveCfg.flags === 'object') {
           const prevStr = JSON.stringify(STATE.config.flags || {});

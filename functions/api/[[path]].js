@@ -2173,6 +2173,9 @@ const DEFAULT_SENTENCES = {
 
 // ─── Default Feature Flags ──────────────────────────────────────────────────
 const DEFAULT_FLAGS = {
+  career_only_mode: true,
+  career_pin: true,
+  feedback_pin: true,
   guide_enabled: true,
   guide_presentation_mode: 'floating', // 'floating' | 'studio' | 'drawer'
   guide_ml_engine: 'client', // 'client' | 'server' | 'hybrid'
@@ -2364,6 +2367,7 @@ export async function onRequest(ctx) {
     const school_branding = await kvGet(db, 'school_branding', '1') === '1';
     const school_name = await kvGet(db, 'school_name', 'Kanakia International School Mira Road');
     const guidance_text = (await kvGet(db, 'guidance_text', '')) || GLOBAL_CACHE.kv.guidance_text || '';
+    const site_year = (await kvGet(db, 'site_year', '')) || GLOBAL_CACHE.kv.site_year || '2026';
 
     let flags = DEFAULT_FLAGS;
     try {
@@ -2434,6 +2438,7 @@ export async function onRequest(ctx) {
       school_branding,
       school_name,
       guidance_text,
+      site_year,
       flags,
       packs,
       stream_url,
@@ -2549,6 +2554,11 @@ export async function onRequest(ctx) {
       const gText = String(body.guidance_text || '').trim();
       await kvSet(db, 'guidance_text', gText);
       GLOBAL_CACHE.kv.guidance_text = gText;
+    }
+    if (body.site_year !== undefined) {
+      const cleanYear = String(body.site_year || '2026').replace(/[^0-9A-Za-z\- ]/g, '').trim().slice(0, 12) || '2026';
+      await kvSet(db, 'site_year', cleanYear);
+      GLOBAL_CACHE.kv.site_year = cleanYear;
     }
     if (body.flags !== undefined) await kvSet(db, 'flags', JSON.stringify(body.flags));
     if (body.stream_url !== undefined && String(body.stream_url).trim() !== '') {

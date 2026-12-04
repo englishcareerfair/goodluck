@@ -1,11 +1,49 @@
 // Boot initialization & Chromium WebGPU diagnostic suppression
-try {
-  const _rawFlags = localStorage.getItem('cf_feature_flags');
-  if (_rawFlags && JSON.parse(_rawFlags)?.career_only_mode) {
+(function() {
+  let useHub = true;
+  let siteYear = '2026';
+  try {
+    const rawFlags = localStorage.getItem('cf_feature_flags');
+    if (rawFlags) {
+      const parsed = JSON.parse(rawFlags);
+      if (parsed && parsed.career_only_mode === false) useHub = false;
+    }
+    const savedYr = (localStorage.getItem('cf_site_year') || '').trim();
+    if (savedYr) siteYear = savedYr;
+  } catch (_) {}
+
+  if (useHub) {
     document.documentElement.classList.add('career-only-mode');
-    document.title = document.title.replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/Career Fair/gi, 'Career Hub').replace(/\bFair\b/gi, 'Hub');
   }
-} catch (_) {}
+  window.__INITIAL_BRAND_YEAR__ = siteYear;
+  const applyQuickBrand = (str) => {
+    let s = String(str || '').replace(/\b2026\b/g, siteYear);
+    if (!useHub) {
+      s = s.replace(/Career Hub/gi, 'Career Fair').replace(/\bHUB\b/g, 'FAIR').replace(/\bHub\b/g, 'Fair').replace(/\bhub\b/g, 'fair');
+    }
+    return s;
+  };
+  document.title = applyQuickBrand(document.title);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const loaderHeading = document.querySelector('#site-loader .loader-heading');
+      if (loaderHeading) {
+        loaderHeading.innerHTML = applyQuickBrand(loaderHeading.innerHTML);
+      }
+      const loaderSub = document.querySelector('#site-loader .loader-sub');
+      if (loaderSub) {
+        loaderSub.textContent = applyQuickBrand(loaderSub.textContent);
+      }
+      if (localStorage.getItem('cf_tos_agreed') === 'true') {
+        const _tc = document.getElementById('tos-agree-container');
+        if (_tc) _tc.remove();
+        const _tb = document.getElementById('tos-agreed-badge');
+        if (_tb) _tb.style.display = 'inline-flex';
+      }
+    } catch (_) {}
+  });
+})();
 
 if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
   try {
@@ -26,24 +64,3 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  try {
-    if (document.documentElement.classList.contains('career-only-mode')) {
-      const loaderHeading = document.querySelector('#site-loader .loader-heading');
-      if (loaderHeading) {
-        loaderHeading.innerHTML = 'Career <span class="loader-year">Hub</span>';
-      }
-      const loaderSub = document.querySelector('#site-loader .loader-sub');
-      if (loaderSub) {
-        loaderSub.textContent = loaderSub.textContent.replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/\bfair\b/gi, 'hub');
-      }
-    }
-    if (localStorage.getItem('cf_tos_agreed') === 'true') {
-      const _tc = document.getElementById('tos-agree-container');
-      if (_tc) _tc.remove();
-      const _tb = document.getElementById('tos-agreed-badge');
-      if (_tb) _tb.style.display = 'inline-flex';
-    }
-  } catch (_) {}
-});

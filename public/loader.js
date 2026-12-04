@@ -1,7 +1,7 @@
 /**
- * Career Fair 2026 - Interactive Platform Tutorial Loader
+ * Career Hub 2026 - Interactive Platform Tutorial Loader
  * Provides an active animated progress bar (0% -> 100%), smooth automated dismissal,
- * interactive exhibition tips, and smooth automated entry into the fair.
+ * interactive hub tips, and smooth automated entry into the hub.
  */
 (function() {
   // Suppress Chromium Windows WebGPU powerPreference diagnostic warning (crbug.com/369219127)
@@ -86,11 +86,32 @@
     showTip(currentTipIndex - 1);
   }
 
-  const isCareerOnlyBoot = () => {
+  const getBootBrandPrefs = () => {
+    let useHub = true;
+    let siteYear = '2026';
     try {
-      const raw = localStorage.getItem('cf_feature_flags');
-      return Boolean(raw && JSON.parse(raw)?.career_only_mode);
-    } catch (_) { return false; }
+      const rawFlags = localStorage.getItem('cf_feature_flags');
+      if (rawFlags) {
+        const parsed = JSON.parse(rawFlags);
+        if (parsed && parsed.career_only_mode === false) useHub = false;
+      }
+      const savedYr = (localStorage.getItem('cf_site_year') || '').trim();
+      if (savedYr) siteYear = savedYr;
+    } catch (_) {}
+    return { useHub, siteYear };
+  };
+
+  const formatLoaderText = (message) => {
+    const { useHub, siteYear } = getBootBrandPrefs();
+    let out = String(message || '').replace(/\b2026\b/g, siteYear);
+    if (!useHub) {
+      out = out
+        .replace(/Career Hub/gi, 'Career Fair')
+        .replace(/\bHUB\b/g, 'FAIR')
+        .replace(/\bHub\b/g, 'Fair')
+        .replace(/\bhub\b/g, 'fair');
+    }
+    return out;
   };
 
   const setProgress = (val, message) => {
@@ -101,9 +122,7 @@
     if (pBar) pBar.style.width = `${currentProgress}%`;
     if (pPct) pPct.textContent = `${currentProgress}%`;
     if (pMsg && message) {
-      pMsg.textContent = isCareerOnlyBoot()
-        ? String(message).replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/\bFair\b/gi, 'Hub').replace(/\bexhibition\b/gi, 'career')
-        : message;
+      pMsg.textContent = formatLoaderText(message);
     }
 
     if (currentProgress >= 100) {
@@ -143,7 +162,7 @@
       { at: 50, msg: 'Loading 32+ Global Careers & College Pathways...' },
       { at: 75, msg: 'Connecting Cloudflare D1 Intelligence...' },
       { at: 90, msg: 'Synchronizing Auditorium Live Feed...' },
-      { at: 100, msg: 'Ready! Entering Career Fair 2026...' }
+      { at: 100, msg: 'Ready! Entering Career Hub 2026...' }
     ];
 
     setProgress(currentProgress, 'Initializing Career Intelligence Matrix...');
@@ -230,7 +249,7 @@
     if (window._siteLoaderFallbackTimer) clearTimeout(window._siteLoaderFallbackTimer);
     window._siteLoaderFallbackTimer = setTimeout(() => {
       if (!isDismissed) {
-        setProgress(100, 'Ready! Entering Career Fair 2026...');
+        setProgress(100, 'Ready! Entering Career Hub 2026...');
         dismissLoader();
       }
     }, 8000);
