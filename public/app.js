@@ -15642,20 +15642,29 @@ function applyCareerOnlyMode(enabled) {
   }
   const transformFairText = (str) => {
     return String(str)
-      .replace(/Career Fair\s*2026/gi, 'Career')
-      .replace(/Career Fair/gi, 'Career')
-      .replace(/FAIR\s*2026/g, 'CAREER')
+      .replace(/Career Fair\s*2026/gi, 'Career Hub')
+      .replace(/Career Fair/gi, 'Career Hub')
+      .replace(/FAIR\s*2026/g, 'CAREER HUB')
       .replace(/exhibition monitoring and fair operations/gi, 'platform monitoring and operations')
       .replace(/\bFair\s+Feedback\b/g, 'Feedback')
       .replace(/\bFair\s+Guest\b/g, 'Guest')
       .replace(/\bExhibition\s+/g, '')
       .replace(/\bexhibition\b/g, 'career')
-      .replace(/\bFAIR\b/g, 'CAREER')
-      .replace(/\bFair\b/g, 'Career')
-      .replace(/\bfair\b/g, 'career');
+      .replace(/\bFAIR\b/g, 'HUB')
+      .replace(/\bFair\b/g, 'Hub')
+      .replace(/\bfair\b/g, 'hub');
   };
 
   document.title = isCareerOnly ? transformFairText(window._origDocTitle) : window._origDocTitle;
+
+  document.querySelectorAll('.brand-name, .loader-heading').forEach(el => {
+    if (el._origBrandHtml === undefined) el._origBrandHtml = el.innerHTML;
+    el.innerHTML = isCareerOnly
+      ? el._origBrandHtml
+          .replace(/Career Fair\s*(<span[^>]*>)\s*2026\s*(<\/span>)/gi, 'Career $1Hub$2')
+          .replace(/Career Fair(\s*2026)?/gi, 'Career Hub')
+      : el._origBrandHtml;
+  });
 
   const flagsContainer = document.getElementById('admin-flags-container');
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -15665,6 +15674,7 @@ function applyCareerOnlyMode(enabled) {
     if (!parent) continue;
     const tag = parent.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
+    if (parent.closest('.brand-name, .loader-heading')) continue;
     if (flagsContainer && flagsContainer.contains(parent)) continue;
 
     if (node._origFairText === undefined) {

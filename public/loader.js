@@ -86,6 +86,13 @@
     showTip(currentTipIndex - 1);
   }
 
+  const isCareerOnlyBoot = () => {
+    try {
+      const raw = localStorage.getItem('cf_feature_flags');
+      return Boolean(raw && JSON.parse(raw)?.career_only_mode);
+    } catch (_) { return false; }
+  };
+
   const setProgress = (val, message) => {
     currentProgress = Math.max(currentProgress, Math.min(100, Math.round(val)));
     const pBar = document.getElementById('loader-progress-bar');
@@ -93,7 +100,11 @@
     const pMsg = document.getElementById('loader-status-msg');
     if (pBar) pBar.style.width = `${currentProgress}%`;
     if (pPct) pPct.textContent = `${currentProgress}%`;
-    if (pMsg && message) pMsg.textContent = message;
+    if (pMsg && message) {
+      pMsg.textContent = isCareerOnlyBoot()
+        ? String(message).replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/\bFair\b/gi, 'Hub').replace(/\bexhibition\b/gi, 'career')
+        : message;
+    }
 
     if (currentProgress >= 100) {
       dismissLoader();
