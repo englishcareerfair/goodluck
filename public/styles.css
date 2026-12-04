@@ -6831,6 +6831,9 @@ body.tutorial-active.tutorial-spotlight-dim #tutorial-spotlight-hole.visible {
 .in-site-tutorial-hud.expanded .btn-compact-pause {
   display: none !important;
 }
+.hide-career-pin .btn-pin-career {
+  display: none !important;
+}
 /* ─── LIGHT MODE CONTRAST & ACCESSIBILITY POLISH ─────────────────────────── */
 [data-theme="light"] .admin-token-reveal-box,
 [data-theme="corporate"] .admin-token-reveal-box {

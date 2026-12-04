@@ -96,7 +96,7 @@
     if (pMsg && message) pMsg.textContent = message;
 
     if (currentProgress >= 100) {
-      setTimeout(dismissLoader, 200);
+      dismissLoader();
     }
   };
 
@@ -111,12 +111,12 @@
     const loader = document.getElementById('site-loader');
     if (loader) {
       loader.classList.add('loader-hidden');
-      loader.style.setProperty('transition', 'opacity 0.35s ease, transform 0.35s ease');
+      loader.style.setProperty('transition', 'opacity 0.18s ease, transform 0.18s ease');
       loader.style.setProperty('opacity', '0', 'important');
       loader.style.setProperty('pointer-events', 'none', 'important');
       setTimeout(() => {
         try { loader.remove(); } catch (_) {}
-      }, 400);
+      }, 200);
     }
 
     // Ensure hero live stream is rendered and playing when entering fair
@@ -215,14 +215,14 @@
 
     // App initialization in app.js explicitly calls window.SiteLoader.setProgress(100) and dismiss()
     // once all bootstrap, config, and interactive rendering are 100% complete.
-    // A safety fallback guarantees dismissal after 4s in case of unforeseen external asset stall.
+    // A safety fallback guarantees dismissal after 8s in case of unforeseen external asset stall.
     if (window._siteLoaderFallbackTimer) clearTimeout(window._siteLoaderFallbackTimer);
     window._siteLoaderFallbackTimer = setTimeout(() => {
       if (!isDismissed) {
         setProgress(100, 'Ready! Entering Career Fair 2026...');
         dismissLoader();
       }
-    }, 4000);
+    }, 8000);
   }
 
   window.SiteLoader = {

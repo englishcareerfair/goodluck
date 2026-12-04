@@ -1709,6 +1709,7 @@ let currentTutorialMode = 'short'; // 'short' or 'expanded'
 let currentTutorialStepIndex = 0;
 let isTutorialRunning = false;
 let isTutorialPaused = false;
+let isTutorialMuted = false;
 let isTutorialSpeechActive = false;
 let activeTutorialAudio = null;
 let currentTutorialAudioSessionId = 0;
@@ -1960,7 +1961,11 @@ function startTutorialNarrationGlider(tabKey) {
         targetDistance = heroOverflow > 36 ? Math.min(maxScroll, heroOverflow) : 0;
         v = 110;
       } else if (tabKey === 'careers') {
-        targetDistance = maxScroll;
+        const careersContainer = document.getElementById('careers-cards-container');
+        const careersRect = careersContainer ? careersContainer.getBoundingClientRect() : null;
+        const careersPageBottom = currentScrollY + (careersRect ? careersRect.bottom : (targetSec.offsetTop + targetSec.offsetHeight));
+        const idealCareersTarget = Math.round(careersPageBottom - viewportHeight + 44);
+        targetDistance = Math.min(maxScroll, Math.max(400, idealCareersTarget));
         v = 210;
       } else if (tabKey === 'exams') {
         const examsContainer = document.getElementById('exams-cards-container');
@@ -2367,6 +2372,7 @@ function playTutorialStepAudio(stepData) {
   if (stepData.audioUrl) {
     try {
       const audio = new Audio(stepData.audioUrl);
+      audio.muted = isTutorialMuted;
       activeTutorialAudio = audio;
       window.currentTtsAudio = audio;
 
@@ -2410,8 +2416,32 @@ function playTutorialStepAudio(stepData) {
     }
   }
 
-  if (stepData.speechText) {
+  if (stepData.speechText && !isTutorialMuted) {
     fallbackTutorialSpeech(stepData.speechText, sessionId);
+  }
+}
+
+function setTutorialMuted(muted) {
+  isTutorialMuted = Boolean(muted);
+  if (activeTutorialAudio) {
+    try { activeTutorialAudio.muted = isTutorialMuted; } catch (_) {}
+  }
+  if (window.currentTtsAudio) {
+    try { window.currentTtsAudio.muted = isTutorialMuted; } catch (_) {}
+  }
+  if (isTutorialMuted && window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+  }
+  const muteIcon = document.getElementById('tutorial-mute-icon');
+  const muteText = document.getElementById('tutorial-mute-text');
+  const compactMuteIcon = document.getElementById('tutorial-compact-mute-icon');
+  if (muteIcon) muteIcon.textContent = isTutorialMuted ? '🔇' : '🔊';
+  if (muteText) muteText.textContent = isTutorialMuted ? 'Unmute' : 'Mute';
+  if (compactMuteIcon) compactMuteIcon.textContent = isTutorialMuted ? '🔇' : '🔊';
+  if (isTutorialMuted) {
+    updateTutorialHudStatus('paused', 'Muted');
+  } else if (!isTutorialPaused && isTutorialRunning) {
+    updateTutorialHudStatus('speaking', 'River');
   }
 }
 
@@ -4220,6 +4250,14 @@ function initNavigation() {
     } else {
       pauseTutorial();
     }
+  });
+  $('#btn-tutorial-mute')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setTutorialMuted(!isTutorialMuted);
+  });
+  $('#btn-tutorial-compact-mute')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setTutorialMuted(!isTutorialMuted);
   });
   $('#btn-tutorial-replay-audio')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -14207,7 +14245,7 @@ function downloadBusinessCardImage(name, title, creds, phone = '', email = '') {
 }
 
 // ─── 11. LEADERBOARD & FEEDBACK WALL ──────────────────────────────────────────
-function updateLeaderboardBadges(scores) {
+function updateLeaderboardBadges(scores, updateGlobalTabBadge = true) {
   const list = Array.isArray(scores) ? scores : [];
   const count = list.length;
   let topAcc = 0;
@@ -14215,10 +14253,12 @@ function updateLeaderboardBadges(scores) {
     topAcc = list.reduce((m, s) => Math.max(m, Number(s.acc || 0)), 0);
   }
 
-  // 1. Navigation Tab badge: [ 🏆 Leaderboard ] [ 🎯 98% Top ] (like [ 🎮 Arcade Games ] [ 8 Games ])
-  const tabBadge = $('#tab-badge-leaderboard');
-  if (tabBadge) {
-    tabBadge.textContent = topAcc > 0 ? `🎯 ${topAcc}% Top` : (count > 0 ? `Top ${Math.min(10, count)}` : 'Live Top 10');
+  // 1. Navigation Tab badge: [ 🏆 Leaderboard ] [ 🎯 98% Top ] (only update from unfiltered global scores)
+  if (updateGlobalTabBadge) {
+    const tabBadge = $('#tab-badge-leaderboard');
+    if (tabBadge) {
+      tabBadge.textContent = topAcc > 0 ? `🎯 ${topAcc}% Top` : (count > 0 ? `Top ${Math.min(10, count)}` : 'Live Top 10');
+    }
   }
 
   // 2. Section header badge
@@ -14232,7 +14272,10 @@ async function loadLeaderboard(filterPack = 'All') {
   const tbody = $('#leaderboard-table-body');
   if (!tbody) return;
 
-  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);"><span class="spinner-sm"></span> Loading real-time scores...</td></tr>`;
+  const hasExistingRows = Boolean(tbody.querySelector('tr[data-score-key]'));
+  if (!hasExistingRows) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);"><span class="spinner-sm"></span> Loading real-time scores...</td></tr>`;
+  }
 
   let serverScores = null;
   try {
@@ -14315,14 +14358,14 @@ async function loadLeaderboard(filterPack = 'All') {
     console.debug('Leaderboard top-10 check note:', e);
   }
 
-  updateLeaderboardBadges(scores);
+  const isAllPacks = !filterPack || filterPack === 'All';
+  updateLeaderboardBadges(scores, isAllPacks);
 
-  tbody.innerHTML = '';
   // Zero default mock scores — only real student exhibition scores
   if (!scores.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align:center;padding:36px 20px;color:var(--text-muted);">
+        <td colspan="5" style="text-align:center;padding:36px 20px;color:var(--text-muted);">
           <div style="font-size:26px;margin-bottom:8px;">🎙️</div>
           <div style="font-weight:700;font-size:15px;color:var(--text-main);margin-bottom:4px;">No Exhibition Scores Recorded Yet</div>
           <div style="font-size:13px;color:var(--text-dim);">Be the first student to test your speech in the Speech Lab and claim the #1 spot!</div>
@@ -14333,22 +14376,30 @@ async function loadLeaderboard(filterPack = 'All') {
   }
 
   const isAdmin = Boolean(getActiveAdminToken());
+  let userTitlesMap = {};
+  try {
+    const storedTitles = localStorage.getItem('cf_user_titles');
+    if (storedTitles) userTitlesMap = JSON.parse(storedTitles);
+  } catch {}
 
+  const existingMap = new Map();
+  Array.from(tbody.querySelectorAll('tr[data-score-key]')).forEach(row => {
+    existingMap.set(row.dataset.scoreKey, row);
+  });
+
+  // Remove any placeholder/loading row if present
+  Array.from(tbody.querySelectorAll('tr:not([data-score-key])')).forEach(row => row.remove());
+
+  const desiredKeys = new Set();
   scores.forEach((sc, i) => {
-    const tr = document.createElement('tr');
+    const scoreKey = `${sc.id || ''}_${sc.name || ''}_${sc.pack || 'Everyday'}_${sc.acc || 0}_${sc.ts || 0}`;
+    desiredKeys.add(scoreKey);
+
     const medal = i === 0 ? '🥇 1st' : i === 1 ? '🥈 2nd' : i === 2 ? '🥉 3rd' : `#${i + 1}`;
-    const renameBtnHtml = isAdmin
-      ? `<button type="button" class="btn btn-sm btn-lb-rename" title="Change Player Name (Admin)" style="margin-left:6px;padding:2px 6px;font-size:11px;background:rgba(0,240,255,0.12);color:#38bdf8;border:1px solid rgba(0,240,255,0.3);border-radius:4px;cursor:pointer;" data-id="${escapeHtml(String(sc.id || ''))}" data-name="${encodeURIComponent(sc.name || '')}">✏️</button>`
-      : '';
     const delBtnHtml = isAdmin
       ? `<button type="button" class="btn btn-sm btn-lb-delete" title="Delete Score Attempt (Admin)" style="margin-left:4px;padding:2px 6px;font-size:11px;background:rgba(239,68,68,0.12);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:4px;cursor:pointer;" data-id="${escapeHtml(String(sc.id || ''))}" data-name="${encodeURIComponent(sc.name || '')}"><span style="font-weight:700;color:#ef4444;font-size:12px;">✕</span></button>`
       : '';
 
-    let userTitlesMap = {};
-    try {
-      const storedTitles = localStorage.getItem('cf_user_titles');
-      if (storedTitles) userTitlesMap = JSON.parse(storedTitles);
-    } catch {}
     const customTitle = lookupUserTitle(userTitlesMap, sc.name) || sc.title || '';
     const titleBadgeHtml = customTitle
       ? `<span class="user-title-badge" title="Official Honor Title">👑 ${escapeHtml(customTitle)}</span>`
@@ -14357,22 +14408,43 @@ async function loadLeaderboard(filterPack = 'All') {
       ? `<button type="button" class="btn btn-sm btn-assign-title" title="Assign Honor Title" style="margin-left:6px;padding:2px 6px;font-size:10.5px;background:rgba(0,240,255,0.1);color:#38bdf8;border:1px solid rgba(0,240,255,0.3);border-radius:4px;cursor:pointer;" data-name="${encodeURIComponent(sc.name || '')}">🏷️ Title</button>`
       : '';
 
-    tr.innerHTML = `
+    const rowHtml = `
       <td><strong style="color:${i < 3 ? 'var(--accent-gold)' : 'var(--text-muted)'}">${medal}</strong></td>
       <td class="leaderboard-name-cell">
         <div class="leaderboard-name-wrap">
           <strong class="leaderboard-name-text" title="${escapeHtml(sc.name)}">${escapeHtml(sc.name)}</strong>
           ${titleBadgeHtml}
-          ${(titleBtnHtml || renameBtnHtml || delBtnHtml) ? `<span class="admin-score-actions">${titleBtnHtml}${renameBtnHtml}${delBtnHtml}</span>` : ''}
+          ${(titleBtnHtml || delBtnHtml) ? `<span class="admin-score-actions">${titleBtnHtml}${delBtnHtml}</span>` : ''}
         </div>
       </td>
       <td><span class="badge-pill badge-nirf">${escapeHtml(sc.pack || 'Everyday')}</span></td>
       <td><strong style="color:var(--accent-emerald);">${sc.acc}%</strong></td>
-      <td>${sc.fluency || '--'}%</td>
-      <td>${sc.wpm || 130}</td>
       <td style="font-size:12px;color:var(--text-dim);white-space:nowrap;">${sc.ts ? new Date(Number(sc.ts)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--'}</td>
     `;
-    tbody.appendChild(tr);
+
+    let tr = existingMap.get(scoreKey);
+    if (tr) {
+      if (tr._lastRowHtml !== rowHtml) {
+        tr.innerHTML = rowHtml;
+        tr._lastRowHtml = rowHtml;
+      }
+    } else {
+      tr = document.createElement('tr');
+      tr.dataset.scoreKey = scoreKey;
+      tr.innerHTML = rowHtml;
+      tr._lastRowHtml = rowHtml;
+    }
+
+    const currentAtIndex = tbody.children[i];
+    if (currentAtIndex !== tr) {
+      tbody.insertBefore(tr, currentAtIndex || null);
+    }
+  });
+
+  existingMap.forEach((row, key) => {
+    if (!desiredKeys.has(key)) {
+      row.remove();
+    }
   });
 }
 
@@ -14613,9 +14685,6 @@ async function loadFeedbackWall() {
       const isAdmin = Boolean(getActiveAdminToken());
       const adminActionsHtml = isAdmin
         ? `<div class="admin-feedback-actions">
-             <button type="button" class="btn btn-sm btn-admin-feedback btn-fb-rename" title="Change User Name (Admin)" style="background:rgba(0,240,255,0.12);color:#38bdf8;border:1px solid rgba(0,240,255,0.3);border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;" data-id="${escapeHtml(String(f.id || ''))}" data-name="${encodeURIComponent(f.name || '')}" data-comment="${encodeURIComponent(f.comment || '')}">
-               ✏️ Rename
-             </button>
              <button type="button" class="btn btn-sm btn-admin-feedback btn-fb-pin" title="${isPinned ? 'Unpin Reflection' : 'Pin Reflection to Top'}" style="background:${isPinned ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.06)'};color:${isPinned ? '#f59e0b' : 'var(--text-muted)'};border:1px solid ${isPinned ? '#f59e0b' : 'var(--border)'};border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;" data-id="${escapeHtml(String(f.id || ''))}" data-pinned="${isPinned ? 0 : 1}" data-comment="${encodeURIComponent(f.comment || '')}">
                ${isPinned ? '📌 Pinned' : '📍 Pin'}
              </button>
@@ -15182,113 +15251,6 @@ async function renderAdminModeration() {
   if (typeof window.renderAdminIssues === 'function') {
     window.renderAdminIssues();
   }
-  // 1. Render Visitor Reflections list in Admin Portal
-  const feedbackList = $('#admin-feedback-list');
-  const feedbackCount = $('#admin-feedback-count');
-
-  if (feedbackList) {
-    let allFeedbacks = [];
-    try {
-      const raw = localStorage.getItem('cf_user_feedbacks');
-      if (raw) allFeedbacks = JSON.parse(raw);
-    } catch {}
-
-    try {
-      const res = await fetchApi('feedback');
-      const serverItems = res?.results || res?.feedback;
-      if (Array.isArray(serverItems)) {
-        // Global D1 is the authoritative source of truth:
-        // Any deleted reviews vanish globally from the admin view
-        allFeedbacks = serverItems.map(item => ({
-          id: item.id,
-          name: item.name || 'Visitor',
-          role: item.role || 'Student',
-          class_info: item.class_info || '',
-          useful: item.r_useful || item.useful || 5,
-          comment: item.comment,
-          pinned: Number(item.pinned || 0),
-          ts: item.ts || Date.now()
-        }));
-        try {
-          localStorage.setItem('cf_user_feedbacks', JSON.stringify(allFeedbacks));
-        } catch {}
-      }
-    } catch (e) {
-      console.warn('Admin feedback fetch note:', e);
-    }
-
-    allFeedbacks.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-
-    if (feedbackCount) {
-      feedbackCount.textContent = `${allFeedbacks.length} Review${allFeedbacks.length === 1 ? '' : 's'}`;
-    }
-
-    if (!allFeedbacks.length) {
-      feedbackList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);">No visitor reflections currently submitted.</div>`;
-    } else {
-      feedbackList.innerHTML = allFeedbacks.map(f => {
-        const starCount = Math.max(1, Math.min(5, f.useful || f.r_useful || 5));
-        const timeStr = f.ts ? new Date(Number(f.ts)).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '';
-        return `
-          <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-            <div style="flex:1;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-                <strong>${escapeHtml(f.name || 'Anonymous')}</strong>
-                <span class="badge-pill badge-reg" style="font-size:11px;">${escapeHtml(f.role || 'Student')}${f.class_info ? ' · ' + escapeHtml(f.class_info) : ''}</span>
-                <span style="font-size:12px;color:var(--accent-gold);">${'⭐'.repeat(starCount)} (${starCount}/5)</span>
-                ${timeStr ? `<span style="font-size:11px;color:var(--text-dim);margin-left:auto;">${timeStr}</span>` : ''}
-              </div>
-              <div style="font-size:13.5px;color:var(--text-main);font-style:italic;">"${escapeHtml(f.comment || '')}"</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button type="button" class="btn btn-sm btn-fb-rename" style="background:rgba(0,240,255,0.15);color:#38bdf8;border:1px solid rgba(0,240,255,0.3);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap;" data-id="${escapeHtml(String(f.id || ''))}" data-name="${encodeURIComponent(f.name || '')}" data-comment="${encodeURIComponent(f.comment || '')}">✏️ Rename</button>
-              <button type="button" class="btn btn-sm btn-fb-del" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap;" data-id="${escapeHtml(String(f.id || ''))}" data-name="${encodeURIComponent(f.name || '')}" data-comment="${encodeURIComponent(f.comment || '')}"><span style="font-weight:700;color:#ef4444;">✕</span> Delete</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-  }
-
-  // 2. Render Leaderboard Scores table in Admin Portal
-  const scoresTbody = $('#admin-scores-table-body');
-  const scoresCount = $('#admin-scores-count');
-
-  if (scoresTbody) {
-    let scores = [];
-    try {
-      const data = await fetchApi('scores', { cache: 'no-store' });
-      if (Array.isArray(data)) scores = data;
-    } catch {}
-
-    if (scoresCount) {
-      scoresCount.textContent = `${scores.length} Attempt${scores.length === 1 ? '' : 's'}`;
-    }
-
-    if (!scores.length) {
-      scoresTbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No score attempts recorded.</td></tr>`;
-    } else {
-      scoresTbody.innerHTML = scores.map((sc, idx) => {
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-        const timeStr = sc.ts ? new Date(Number(sc.ts)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-        return `
-          <tr>
-            <td><strong>${medal}</strong></td>
-            <td><strong>${escapeHtml(sc.name)}</strong></td>
-            <td><span class="badge-pill badge-nirf">${escapeHtml(sc.pack || 'General')}</span></td>
-            <td><strong style="color:var(--accent-emerald);">${sc.acc || 0}%</strong></td>
-            <td>${sc.fluency || '--'}%</td>
-            <td>${sc.wpm || 130}</td>
-            <td style="font-size:12px;color:var(--text-dim);">${timeStr}</td>
-            <td style="text-align:center;white-space:nowrap;">
-              <button type="button" class="btn btn-sm btn-lb-rename" style="background:rgba(0,240,255,0.15);color:#38bdf8;border:1px solid rgba(0,240,255,0.3);border-radius:4px;padding:2px 8px;font-size:11.5px;cursor:pointer;margin-right:4px;" data-id="${escapeHtml(String(sc.id || ''))}" data-name="${encodeURIComponent(sc.name || '')}">✏️ Rename</button>
-              <button type="button" class="btn btn-sm btn-lb-delete" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:4px;padding:2px 8px;font-size:11.5px;cursor:pointer;" data-id="${escapeHtml(String(sc.id || ''))}" data-name="${encodeURIComponent(sc.name || '')}"><span style="font-weight:700;color:#ef4444;">✕</span> Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-  }
 }
 
 // ─── ADMIN SCOPED API KEYS, TELEMETRY & FEATURE MATRIX ───────────────────────
@@ -15515,6 +15477,12 @@ function renderAdminFeatureFlags() {
           badge: 'Explorer'
         },
         {
+          key: 'career_pin',
+          label: 'Pin Career to Booklet Button',
+          desc: 'Allows students to pin/unpin target careers to their personalized Career Booklet from Careers cards.',
+          badge: 'Booklet Pin'
+        },
+        {
           key: 'colleges',
           label: 'Accredited Colleges & Institutes',
           desc: 'Top-tier NAAC Grade A++ and NIRF ranked universities, government institutes, and global colleges.',
@@ -15660,6 +15628,8 @@ function renderAdminFeatureFlags() {
 
 function applyFeatureFlags() {
   const flags = STATE.config?.flags || {};
+
+  document.body.classList.toggle('hide-career-pin', flags.career_pin === false);
 
   // 1. Module nav buttons and data-flag elements
   $$('[data-flag]').forEach(el => {
@@ -15830,46 +15800,11 @@ function renderAdminDbStatus(cfg) {
 window.renderAdminDbStatus = renderAdminDbStatus;
 
 function setAdminSecurityTabUnlocked(unlocked, opts = {}) {
-  const isUnlocked = Boolean(unlocked);
-  STATE.adminSecurityTabUnlocked = isUnlocked;
-  const secBtn = $('#btn-admin-tab-security') || $('#admin-tab-row .filter-chip[data-admin-view="security"]');
-  const secPanel = $('#admin-view-security');
-  if (secBtn) {
-    secBtn.hidden = !isUnlocked;
-    secBtn.style.display = isUnlocked ? '' : 'none';
-  }
-  if (!isUnlocked) {
-    if (secBtn) secBtn.classList.remove('active');
-    if (secPanel) secPanel.hidden = true;
-    if (typeof window.stopAdminVisitorsLivePoll === 'function') window.stopAdminVisitorsLivePoll();
-    const anyActive = Array.from($$('#admin-tab-row .filter-chip')).some(b => !b.hidden && b.classList.contains('active'));
-    if (!anyActive) {
-      const streamBtn = $('#admin-tab-row .filter-chip[data-admin-view="stream"]');
-      if (streamBtn) streamBtn.classList.add('active');
-      $$('.admin-view-panel').forEach(p => { p.hidden = (p.id !== 'admin-view-stream'); });
-    }
-    if (opts.toast) showToast('Admin Password & Devices hidden 🔒');
-  } else if (secBtn) {
-    if (opts.switchToTab) {
-      secBtn.click();
-    }
-    if (opts.toast) showToast('Admin Password & Devices unlocked 🔓');
-  }
+  STATE.adminSecurityTabUnlocked = false;
 }
 
 function wireSecretAdminSecurityShortcut() {
-  if (window._adminSecurityShortcutWired) return;
-  window._adminSecurityShortcutWired = true;
-  window.addEventListener('keydown', (e) => {
-    const isSecretCombo = (e.ctrlKey || e.metaKey) && e.altKey && e.shiftKey && (e.code === 'KeyK' || String(e.key || '').toLowerCase() === 'k');
-    if (!isSecretCombo) return;
-    if (STATE.adminLockedInSession || !getActiveAdminToken()) return;
-    const admSec = $('#sec-admin');
-    const ws = $('#admin-workspace-screen');
-    if (!admSec || admSec.hidden || !ws || ws.hidden) return;
-    e.preventDefault();
-    setAdminSecurityTabUnlocked(!STATE.adminSecurityTabUnlocked, { switchToTab: true, toast: true });
-  });
+  // Security & Admin Password/Devices tab permanently removed
 }
 
 function initAdminWorkspace() {
@@ -17236,8 +17171,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     toggleBtn.textContent = isPwd ? '🙈' : '👁️';
   });
 
-  // Fetch initial config from backend
-  const cfg = await fetchApi('config');
+  // Fetch initial config, scores, and feedback in parallel before revealing the site
+  const [cfgRes, scoresRes, fbRes] = await Promise.allSettled([
+    fetchApi('config'),
+    fetchApi('scores', { cache: 'no-store' }),
+    fetchApi('feedback', { cache: 'no-store' })
+  ]);
+  const cfg = cfgRes.status === 'fulfilled' ? cfgRes.value : null;
+  const bootScores = (scoresRes.status === 'fulfilled' && Array.isArray(scoresRes.value)) ? scoresRes.value : null;
+  const bootFbRaw = fbRes.status === 'fulfilled' ? fbRes.value : null;
+  const bootFb = Array.isArray(bootFbRaw?.results || bootFbRaw?.feedback) ? (bootFbRaw.results || bootFbRaw.feedback) : null;
   if (cfg) {
     const localGemini = localStorage.getItem('cf_gemini_keys') || localStorage.getItem('cf_gemini_key') || sessionStorage.getItem('cf_gemini_keys') || STATE.config.gemini_keys || '';
     const localElevenKey = localStorage.getItem('cf_eleven_key') || STATE.config.eleven_key || '';
@@ -17392,15 +17335,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     checkIncomingCardVerification();
   }, 100);
 
-  try {
-    const cachedFb = JSON.parse(localStorage.getItem('cf_user_feedbacks') || '[]');
-    updateFeedbackBadges(cachedFb);
-  } catch (e) {}
+  // Update authoritative leaderboard and feedback badges from live server data (fallback to cache only if offline)
+  if (bootFb) {
+    const normalizedFb = bootFb.map(item => ({
+      id: item.id,
+      name: item.name || 'Visitor',
+      role: item.role || 'Student',
+      class_info: item.class_info || '',
+      useful: Number(item.r_useful || item.useful || 5),
+      r_useful: Number(item.r_useful || item.useful || 5),
+      comment: item.comment || '',
+      pinned: Number(item.pinned || 0),
+      ts: item.ts || Date.now()
+    }));
+    try { localStorage.setItem('cf_user_feedbacks', JSON.stringify(normalizedFb)); } catch (e) {}
+    updateFeedbackBadges(normalizedFb);
+  } else if (!cfg?.avg_feedback) {
+    try {
+      const cachedFb = JSON.parse(localStorage.getItem('cf_user_feedbacks') || '[]');
+      if (cachedFb.length > 0) updateFeedbackBadges(cachedFb);
+    } catch (e) {}
+  }
 
-  try {
-    const cachedScores = JSON.parse(localStorage.getItem('cf_user_scores') || '[]');
-    updateLeaderboardBadges(cachedScores);
-  } catch (e) {}
+  if (bootScores) {
+    try { localStorage.setItem('cf_user_scores', JSON.stringify(bootScores)); } catch (e) {}
+    updateLeaderboardBadges(bootScores, true);
+  } else if (!cfg?.top_score) {
+    try {
+      const cachedScores = JSON.parse(localStorage.getItem('cf_user_scores') || '[]');
+      if (cachedScores.length > 0) updateLeaderboardBadges(cachedScores, true);
+    } catch (e) {}
+  }
 
   // Full website load trigger for SiteLoader: dismiss only when async initialization and rendering are complete
   const signalSiteLoaded = () => {
@@ -19826,12 +19791,6 @@ if (!window._delegatedSiteActionsBound) {
       return;
     }
 
-    const btnLbRename = target.closest('.btn-lb-rename');
-    if (btnLbRename) {
-      window.adminChangeScoreName?.(btnLbRename.dataset.id, decodeURIComponent(btnLbRename.dataset.name || ''));
-      return;
-    }
-
     const btnLbDel = target.closest('.btn-lb-delete');
     if (btnLbDel) {
       window.adminDeleteScore?.(btnLbDel.dataset.id, decodeURIComponent(btnLbDel.dataset.name || ''));
@@ -19841,16 +19800,6 @@ if (!window._delegatedSiteActionsBound) {
     const btnAssignTitle = target.closest('.btn-assign-title');
     if (btnAssignTitle) {
       window.adminAssignUserTitle?.(btnAssignTitle.dataset.name || '');
-      return;
-    }
-
-    const btnFbRename = target.closest('.btn-fb-rename');
-    if (btnFbRename) {
-      window.adminChangeFeedbackName?.(
-        btnFbRename.dataset.id,
-        decodeURIComponent(btnFbRename.dataset.name || ''),
-        decodeURIComponent(btnFbRename.dataset.comment || '')
-      );
       return;
     }
 
