@@ -6834,6 +6834,9 @@ body.tutorial-active.tutorial-spotlight-dim #tutorial-spotlight-hole.visible {
 .hide-career-pin .btn-pin-career {
   display: none !important;
 }
+.hide-feedback-pin .btn-fb-pin {
+  display: none !important;
+}
 /* ─── LIGHT MODE CONTRAST & ACCESSIBILITY POLISH ─────────────────────────── */
 [data-theme="light"] .admin-token-reveal-box,
 [data-theme="corporate"] .admin-token-reveal-box {

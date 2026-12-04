@@ -15467,116 +15467,135 @@ function renderAdminFeatureFlags() {
 
   const flagCategories = [
     {
-      category: 'Core Exhibition Suites',
+      category: 'Quick Controls',
+      icon: '⚡',
+      items: [
+        {
+          key: 'career_only_mode',
+          label: 'Career-Only Mode (Hide Fair)',
+          desc: 'Removes all "Fair" names and event labels across the site and keeps only "Career".',
+          badge: 'Mode',
+          defaultFalse: true
+        },
+        {
+          key: 'career_pin',
+          label: 'Pin Career',
+          desc: 'Show or hide the Pin button on career cards.',
+          badge: 'Pin'
+        },
+        {
+          key: 'feedback_pin',
+          label: 'Pin Feedback',
+          desc: 'Show or hide the Pin button on feedback reviews.',
+          badge: 'Pin'
+        }
+      ]
+    },
+    {
+      category: 'Core Modules',
       icon: '🏛️',
       items: [
         {
           key: 'careers',
-          label: '32+ Global Careers Explorer',
-          desc: 'High-earning career pathways, required English superpowers, and global industry salary scales.',
-          badge: 'Explorer'
-        },
-        {
-          key: 'career_pin',
-          label: 'Pin Career to Booklet Button',
-          desc: 'Allows students to pin/unpin target careers to their personalized Career Booklet from Careers cards.',
-          badge: 'Booklet Pin'
+          label: 'Careers',
+          desc: '32+ career pathways, required English skills, and salary ranges.',
+          badge: '32+'
         },
         {
           key: 'colleges',
-          label: 'Accredited Colleges & Institutes',
-          desc: 'Top-tier NAAC Grade A++ and NIRF ranked universities, government institutes, and global colleges.',
+          label: 'Colleges',
+          desc: 'Accredited colleges and universities with NAAC and NIRF rankings.',
           badge: 'Academic'
         },
         {
           key: 'exams',
-          label: 'Competitive Entrance Exams',
-          desc: 'National & international exam guides (CUET, CLAT, NEET, DGCA ICAO Aviation, etc.).',
-          badge: 'Assessment'
+          label: 'Exams',
+          desc: 'Entrance exam guides like CUET, CLAT, NEET, and aviation tests.',
+          badge: 'Tests'
         },
         {
           key: 'roadmap',
-          label: 'Personalized Career Roadmap & Stream Quiz',
-          desc: 'Class 9–12 & UG step-by-step career milestones and aptitude stream discovery engine.',
-          badge: 'Guidance'
+          label: 'Roadmap & Quiz',
+          desc: 'Step-by-step career roadmap generator and stream quiz.',
+          badge: 'Plan'
         }
       ]
     },
     {
-      category: 'Interactive Speech & Studio',
+      category: 'Speech & Studio',
       icon: '🎙️',
       items: [
         {
           key: 'speechLab',
-          label: 'AI Speech Lab & 6D Voice Coach',
-          desc: 'Real-time studio speech evaluation, phonetics pronunciation ladder, and articulation feedback.',
-          badge: 'AI Speech'
+          label: 'Speech Lab & Voice Coach',
+          desc: 'Speech evaluation, pronunciation practice, and fluency feedback.',
+          badge: 'Speech'
         },
         {
           key: 'anchorMode',
-          label: 'News Anchor Studio & Roleplay Prompter',
-          desc: 'Professional broadcast teleprompter with video feed, multi-industry roleplays, and recording.',
-          badge: 'Broadcast'
+          label: 'News Anchor & Interview',
+          desc: 'Broadcast teleprompter with camera mirror and roleplay scripts.',
+          badge: 'Studio'
         }
       ]
     },
     {
-      category: 'Gamification & Arcade Suite',
+      category: 'Games & Rewards',
       icon: '🎮',
       items: [
         {
           key: 'games',
-          label: 'Language Arcade Games Suite',
-          desc: 'All 8 interactive games: The Scribe, The Bard\'s Mirror, The Ink Cipher, Wordle, Flash Cards Studio, Word Check, Spelling Bee Challenge, and English Word Hangman.',
+          label: 'Arcade Games',
+          desc: '8 English vocabulary, spelling, and word games.',
           badge: '8 Games'
         },
         {
           key: 'ocr_enabled',
-          label: 'Game Completion Detection Engine',
-          desc: 'Hybrid state hooks and OCR canvas scanner to auto-detect game over screens and score victories.',
-          badge: 'Detection'
+          label: 'Game Score Detection',
+          desc: 'Auto-detects game completion and submits scores.',
+          badge: 'Auto'
         },
         {
           key: 'dopamine_fx',
-          label: 'Dopamine Rewards & Mystery Unlocks',
-          desc: 'Gacha reward reveals, celebratory particle confetti, audio chimes, and micro-achievement badges.',
-          badge: 'Rewards'
+          label: 'Rewards & Confetti',
+          desc: 'Confetti, sound chimes, and mystery reward reveals.',
+          badge: 'Effects'
         }
       ]
     },
     {
-      category: 'Student Utilities & Community',
+      category: 'Tools & Community',
       icon: '🌟',
       items: [
         {
           key: 'pdf_export',
-          label: '2-Page Student Career Booklet PDF Export',
-          desc: 'Vector student report card export with scissors cutting-line, QR verification, and skills profile.',
-          badge: 'Export'
+          label: 'Career Booklet PDF',
+          desc: 'Downloadable 2-page student career booklet and business card.',
+          badge: 'PDF'
         },
         {
           key: 'tutorial',
-          label: 'Interactive Platform Tutorial & Voice Guide',
-          desc: 'Interactive platform tutorial walkthrough with studio voice guidance.',
-          badge: 'Tutorial'
+          label: 'Tutorial & Voice Guide',
+          desc: 'Guided tour of the site with voice narration.',
+          badge: 'Guide'
         },
         {
           key: 'leaderboard',
-          label: 'Exhibition Hall Leaderboards',
-          desc: 'Real-time top 10 attendee rankings, achievement streaks, and competitive fair scores.',
-          badge: 'Live Rank'
+          label: 'Leaderboard',
+          desc: 'Live top student accuracy rankings.',
+          badge: 'Ranks'
         },
         {
           key: 'feedback',
-          label: 'Visitor Reflections Wall',
-          desc: 'Attendee live reflections wall, verified star ratings, and community exhibition reviews.',
+          label: 'Feedback & Reviews',
+          desc: 'Visitor feedback form and review wall.',
           badge: 'Reviews'
         },
         {
           key: 'guide_enabled',
-          label: 'AI Digital Guide & Presence Detection',
-          desc: 'Presence-sensing AI avatar guide with conversational speech synthesis and fair assistance.',
-          badge: 'Virtual AI'
+          label: 'AI Guide',
+          desc: 'Interactive AI guide and voice assistant.',
+          badge: 'AI'
         }
       ]
     }
@@ -15598,7 +15617,7 @@ function renderAdminFeatureFlags() {
     `;
 
     cat.items.forEach(item => {
-      const isEnabled = flags[item.key] !== false;
+      const isEnabled = item.defaultFalse ? Boolean(flags[item.key]) : (flags[item.key] !== false);
       html += `
         <div class="toggle-switch-row" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-sm);transition:border-color 0.2s ease;">
           <div style="padding-right:14px;">
@@ -15612,7 +15631,7 @@ function renderAdminFeatureFlags() {
               ${escapeHtml(item.desc)}
             </div>
           </div>
-          <input type="checkbox" id="flag-${item.key}" ${isEnabled ? 'checked' : ''} onchange="toggleFeatureFlag('${item.key}', this.checked)" style="width:20px;height:20px;min-width:20px;accent-color:var(--accent-cyan);cursor:pointer;">
+          <input type="checkbox" id="flag-${item.key}" aria-label="${escapeHtml(item.label)}" ${isEnabled ? 'checked' : ''} onchange="toggleFeatureFlag('${item.key}', this.checked)" style="width:20px;height:20px;min-width:20px;accent-color:var(--accent-cyan);cursor:pointer;">
         </div>
       `;
     });
@@ -15626,10 +15645,55 @@ function renderAdminFeatureFlags() {
   flagsMount.innerHTML = html;
 }
 
+function applyCareerOnlyMode(enabled) {
+  const isCareerOnly = Boolean(enabled);
+  document.body.classList.toggle('career-only-mode', isCareerOnly);
+
+  if (typeof window._origDocTitle === 'undefined') {
+    window._origDocTitle = document.title;
+  }
+  document.title = isCareerOnly
+    ? window._origDocTitle.replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/\bFair\b/gi, 'Career')
+    : window._origDocTitle;
+
+  const swapHtml = (selector, transformFn) => {
+    document.querySelectorAll(selector).forEach(el => {
+      if (el._origFairHtml === undefined) {
+        el._origFairHtml = el.innerHTML;
+      }
+      el.innerHTML = isCareerOnly ? transformFn(el._origFairHtml) : el._origFairHtml;
+    });
+  };
+
+  const swapText = (selector, transformFn) => {
+    document.querySelectorAll(selector).forEach(el => {
+      if (el._origFairText === undefined) {
+        el._origFairText = el.textContent;
+      }
+      el.textContent = isCareerOnly ? transformFn(el._origFairText) : el._origFairText;
+    });
+  };
+
+  swapText('.school-badge', t => t.replace(/FAIR\s*2026/gi, 'CAREER HUB').replace(/\bFAIR\b/gi, 'CAREER'));
+  swapHtml('.brand-name', h => h.replace(/Career Fair\s*<span[^>]*>2026<\/span>/gi, 'Career <span style="color:var(--accent-cyan);font-weight:700;">Hub</span>').replace(/Career Fair(\s*2026)?/gi, 'Career Hub'));
+  swapText('#broadcast-text', t => t.replace(/Career Fair\s*2026/gi, 'Career Hub').replace(/Career Fair/gi, 'Career Hub'));
+  swapText('#sec-leaderboard .section-label', t => t.replace(/FAIR/gi, 'CAREER'));
+  swapText('#sec-leaderboard .section-title', t => t.replace(/Exhibition\s+/gi, ''));
+  swapText('#sec-feedback .section-title', t => t.replace(/Fair\s+/gi, ''));
+  swapText('#sec-feedback .section-desc', t => t.replace(/Career Fair exhibits/gi, 'Career Hub').replace(/Career Fair/gi, 'Career Hub'));
+  swapText('#fb-role option[value="Fair Guest"]', () => 'Guest');
+  swapText('#feedback-form label', t => t.replace(/Career Fair/gi, 'Career Hub'));
+  swapHtml('.footer-bottom', h => h.replace(/Career Fair(\s*2026)?/gi, 'Career Hub'));
+  swapText('.tutorial-choice-sub', t => t.replace(/Career Fair\s*2026/gi, 'Career Hub'));
+  swapText('#tutorial-hud-instruction', t => t.replace(/Career Fair\s*2026/gi, 'Career Hub'));
+}
+
 function applyFeatureFlags() {
   const flags = STATE.config?.flags || {};
 
   document.body.classList.toggle('hide-career-pin', flags.career_pin === false);
+  document.body.classList.toggle('hide-feedback-pin', flags.feedback_pin === false);
+  applyCareerOnlyMode(Boolean(flags.career_only_mode));
 
   // 1. Module nav buttons and data-flag elements
   $$('[data-flag]').forEach(el => {
